@@ -1,0 +1,11 @@
+# Claves locales
+.env
+
+# Compilacion
+target/
+
+# Editores y sistema
+.vscode/
+.idea/
+*.iml
+.DS_Store

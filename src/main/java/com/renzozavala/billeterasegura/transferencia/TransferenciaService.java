@@ -1,0 +1,73 @@
+package com.renzozavala.billeterasegura.transferencia;
+
+import com.renzozavala.billeterasegura.cuenta.Cuenta;
+import com.renzozavala.billeterasegura.cuenta.CuentaService;
+import com.renzozavala.billeterasegura.error.MismaCuentaException;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class TransferenciaService {
+
+    private final CuentaService cuentas;
+    private final TransferenciaRepository transferencias;
+
+    public TransferenciaService(CuentaService cuentas, TransferenciaRepository transferencias) {
+        this.cuentas = cuentas;
+        this.transferencias = transferencias;
+    }
+
+    /** Todo ocurre en una transaccion: si un paso falla, no se guarda ninguno. */
+    @Transactional
+    public Transferencia transferir(UUID claveEnvio, CrearTransferenciaRequest datos) {
+        UUID origenId = datos.cuentaOrigenId();
+        UUID destinoId = datos.cuentaDestinoId();
+        if (origenId.equals(destinoId)) {
+            throw new MismaCuentaException();
+        }
+
+        // Siempre se bloquean en el mismo orden, para que dos envios cruzados no se traben.
+        boolean origenPrimero = origenId.compareTo(destinoId) < 0;
+        Cuenta primera = cuentas.buscarParaMover(origenPrimero ? origenId : destinoId);
+        Cuenta segunda = cuentas.buscarParaMover(origenPrimero ? destinoId : origenId);
+        Cuenta origen = origenPrimero ? primera : segunda;
+        Cuenta destino = origenPrimero ? segunda : primera;
+
+        // Se revisa despues del bloqueo: si llegan dos iguales a la vez, el segundo ya ve al primero.
+        Optional<Transferencia> anterior = transferencias.findByOrigenIdAndClaveEnvio(origenId, claveEnvio);
+        if (anterior.isPresent()) {
+            return comprobarMismoEnvio(anterior.get(), datos);
+        }
+
+        origen.retirar(datos.monto());
+        destino.depositar(datos.monto());
+
+        return transferencias.save(
+                new Transferencia(claveEnvio, origen, destino, datos.monto(), datos.concepto()));
+    }
+
+    @Transactional(readOnly = true)
+    public List<MovimientoResponse> movimientos(UUID cuentaId, int pagina, int tamano) {
+        cuentas.buscar(cuentaId);
+        return transferencias.buscarPorCuenta(cuentaId, PageRequest.of(pagina, tamano)).stream()
+                .map(t -> MovimientoResponse.de(t, cuentaId))
+                .toList();
+    }
+
+    private Transferencia comprobarMismoEnvio(Transferencia anterior, CrearTransferenciaRequest datos) {
+        boolean iguales = anterior.getDestino().getId().equals(datos.cuentaDestinoId())
+                && anterior.getMonto().compareTo(datos.monto()) == 0
+                && Objects.equals(anterior.getConcepto(), datos.concepto());
+        if (!iguales) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Esa clave ya se uso en un envio distinto");
+        }
+        return anterior;
+    }
+}

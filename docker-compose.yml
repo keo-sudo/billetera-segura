@@ -1,0 +1,23 @@
+name: billetera-segura
+
+services:
+  db:
+    image: postgres:17
+    container_name: billetera-db
+    environment:
+      POSTGRES_DB: billetera
+      POSTGRES_USER: billetera
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+    ports:
+      # Solo accesible desde esta PC
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - billetera-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U billetera -d billetera"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  billetera-pgdata:
