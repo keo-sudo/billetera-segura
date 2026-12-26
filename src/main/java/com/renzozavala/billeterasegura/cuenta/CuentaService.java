@@ -1,6 +1,8 @@
 package com.renzozavala.billeterasegura.cuenta;
 
 import com.renzozavala.billeterasegura.error.CuentaNoEncontradaException;
+import com.renzozavala.billeterasegura.libro.Asiento;
+import com.renzozavala.billeterasegura.libro.AsientoRepository;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -13,14 +15,18 @@ public class CuentaService {
     static final BigDecimal SALDO_INICIAL = new BigDecimal("1000.00");
 
     private final CuentaRepository cuentas;
+    private final AsientoRepository asientos;
 
-    public CuentaService(CuentaRepository cuentas) {
+    public CuentaService(CuentaRepository cuentas, AsientoRepository asientos) {
         this.cuentas = cuentas;
+        this.asientos = asientos;
     }
 
     @Transactional
     public Cuenta crear(String titular) {
-        return cuentas.save(new Cuenta(titular.strip(), SALDO_INICIAL));
+        Cuenta cuenta = cuentas.save(new Cuenta(titular.strip(), SALDO_INICIAL));
+        asientos.save(Asiento.saldoInicial(cuenta.getId(), SALDO_INICIAL));
+        return cuenta;
     }
 
     @Transactional(readOnly = true)

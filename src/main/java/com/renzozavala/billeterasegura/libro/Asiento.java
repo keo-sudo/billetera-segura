@@ -1,0 +1,55 @@
+package com.renzozavala.billeterasegura.libro;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.UUID;
+
+/** Una linea del libro: negativa si sale dinero, positiva si entra. */
+@Entity
+@Table(name = "asientos")
+public class Asiento {
+
+    @Id
+    private UUID id;
+
+    @Column(name = "cuenta_id", nullable = false)
+    private UUID cuentaId;
+
+    @Column(name = "transferencia_id")
+    private UUID transferenciaId;
+
+    @Column(nullable = false, precision = 14, scale = 2)
+    private BigDecimal monto;
+
+    @Column(name = "creado_en", nullable = false)
+    private Instant creadoEn;
+
+    protected Asiento() {
+        // Lo necesita JPA
+    }
+
+    private Asiento(UUID cuentaId, UUID transferenciaId, BigDecimal monto) {
+        this.id = UUID.randomUUID();
+        this.cuentaId = cuentaId;
+        this.transferenciaId = transferenciaId;
+        this.monto = monto;
+        this.creadoEn = Instant.now().truncatedTo(ChronoUnit.MICROS);
+    }
+
+    public static Asiento saldoInicial(UUID cuentaId, BigDecimal monto) {
+        return new Asiento(cuentaId, null, monto);
+    }
+
+    public static Asiento salida(UUID cuentaId, UUID transferenciaId, BigDecimal monto) {
+        return new Asiento(cuentaId, transferenciaId, monto.negate());
+    }
+
+    public static Asiento entrada(UUID cuentaId, UUID transferenciaId, BigDecimal monto) {
+        return new Asiento(cuentaId, transferenciaId, monto);
+    }
+}

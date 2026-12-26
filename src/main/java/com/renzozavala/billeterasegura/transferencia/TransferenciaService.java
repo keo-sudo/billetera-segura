@@ -3,6 +3,8 @@ package com.renzozavala.billeterasegura.transferencia;
 import com.renzozavala.billeterasegura.cuenta.Cuenta;
 import com.renzozavala.billeterasegura.cuenta.CuentaService;
 import com.renzozavala.billeterasegura.error.MismaCuentaException;
+import com.renzozavala.billeterasegura.libro.Asiento;
+import com.renzozavala.billeterasegura.libro.AsientoRepository;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -18,10 +20,13 @@ public class TransferenciaService {
 
     private final CuentaService cuentas;
     private final TransferenciaRepository transferencias;
+    private final AsientoRepository asientos;
 
-    public TransferenciaService(CuentaService cuentas, TransferenciaRepository transferencias) {
+    public TransferenciaService(
+            CuentaService cuentas, TransferenciaRepository transferencias, AsientoRepository asientos) {
         this.cuentas = cuentas;
         this.transferencias = transferencias;
+        this.asientos = asientos;
     }
 
     /** Todo ocurre en una transaccion: si un paso falla, no se guarda ninguno. */
@@ -49,8 +54,11 @@ public class TransferenciaService {
         origen.retirar(datos.monto());
         destino.depositar(datos.monto());
 
-        return transferencias.save(
+        Transferencia envio = transferencias.save(
                 new Transferencia(claveEnvio, origen, destino, datos.monto(), datos.concepto()));
+        asientos.save(Asiento.salida(origenId, envio.getId(), datos.monto()));
+        asientos.save(Asiento.entrada(destinoId, envio.getId(), datos.monto()));
+        return envio;
     }
 
     @Transactional(readOnly = true)
