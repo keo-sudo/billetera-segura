@@ -49,6 +49,9 @@ public class Transferencia {
     @Column(name = "llega_en")
     private Instant llegaEn;
 
+    @Column(name = "revisada_por")
+    private UUID revisadaPor;
+
     protected Transferencia() {
         // Lo necesita JPA
     }
@@ -74,6 +77,11 @@ public class Transferencia {
 
     void cambiarEstado(EstadoTransferencia nuevo) {
         this.estado = nuevo;
+    }
+
+    /** Deja anotado que guardian tomo la decision. */
+    void revisar(UUID guardianId) {
+        this.revisadaPor = guardianId;
     }
 
     public UUID getId() {
@@ -107,6 +115,10 @@ public class Transferencia {
     /** Cuando le llega a la otra persona. Solo lo tienen los envios que esperaron. */
     public Instant getLlegaEn() {
         return llegaEn;
+    }
+
+    public UUID getRevisadaPor() {
+        return revisadaPor;
     }
 
     public Instant getCreadaEn() {

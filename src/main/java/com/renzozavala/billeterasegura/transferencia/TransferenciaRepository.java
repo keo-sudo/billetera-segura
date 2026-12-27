@@ -26,6 +26,31 @@ public interface TransferenciaRepository extends JpaRepository<Transferencia, UU
     @Query("SELECT t.destino.id FROM Transferencia t WHERE t.id = :id")
     Optional<UUID> buscarDestinoId(UUID id);
 
+    @Query("SELECT t.origen.usuarioId FROM Transferencia t WHERE t.id = :id")
+    Optional<UUID> buscarUsuarioOrigen(UUID id);
+
+    @Query("SELECT t.destino.usuarioId FROM Transferencia t WHERE t.id = :id")
+    Optional<UUID> buscarUsuarioDestino(UUID id);
+
+    @Query("""
+            SELECT t FROM Transferencia t
+            JOIN FETCH t.origen o
+            JOIN FETCH t.destino
+            WHERE o.usuarioId IN :usuarios
+              AND t.estado = com.renzozavala.billeterasegura.transferencia.EstadoTransferencia.RETENIDA
+              AND t.creadaEn > :desde
+            ORDER BY t.creadaEn
+            """)
+    List<Transferencia> buscarRetenidasDe(List<UUID> usuarios, Instant desde, Pageable pagina);
+
+    @Query("""
+            SELECT t.id FROM Transferencia t
+            WHERE t.estado = com.renzozavala.billeterasegura.transferencia.EstadoTransferencia.RETENIDA
+              AND t.creadaEn <= :limite
+            ORDER BY t.creadaEn
+            """)
+    List<UUID> buscarRetenidasAntesDe(Instant limite, Pageable pagina);
+
     @Query("""
             SELECT t.id FROM Transferencia t
             WHERE t.estado = com.renzozavala.billeterasegura.transferencia.EstadoTransferencia.EN_ESPERA

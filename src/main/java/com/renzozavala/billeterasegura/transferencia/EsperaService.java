@@ -73,35 +73,40 @@ public class EsperaService {
         return envio;
     }
 
-    /** Devuelve el dinero a quien lo envio, si todavia no llego. */
+    /** Devuelve el dinero a quien lo envio, si todavia no llego. Tambien cancela un envio retenido. */
     @Transactional
     public Transferencia deshacer(UUID id, UUID usuarioId) {
         UUID origenId = transferencias.buscarOrigenId(id).orElseThrow(EsperaService::noExiste);
         comprobarQueEsSuyo(origenId, usuarioId);
 
         Transferencia envio = bloquear(id);
-        boolean aTiempo = envio.getEstado() == EstadoTransferencia.EN_ESPERA
-                && Instant.now().isBefore(envio.getLlegaEn());
+        boolean aTiempo = envio.getEstado() == EstadoTransferencia.RETENIDA
+                || (envio.getEstado() == EstadoTransferencia.EN_ESPERA
+                        && Instant.now().isBefore(envio.getLlegaEn()));
         if (!aTiempo) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Este envío ya no se puede deshacer");
         }
 
-        Cuenta origen = cuentas.buscarParaMover(origenId);
-        origen.depositar(envio.getMonto());
-        asientos.save(Asiento.devolucion(origenId, id, envio.getMonto()));
-        envio.cambiarEstado(EstadoTransferencia.DESHECHA);
+        devolver(envio, origenId, EstadoTransferencia.DESHECHA);
         return envio;
     }
 
-    private void entregar(Transferencia envio, UUID destinoId) {
+    void entregar(Transferencia envio, UUID destinoId) {
         Cuenta destino = cuentas.buscarParaMover(destinoId);
         destino.depositar(envio.getMonto());
         asientos.save(Asiento.entrada(destinoId, envio.getId(), envio.getMonto()));
         envio.cambiarEstado(EstadoTransferencia.COMPLETADA);
     }
 
+    void devolver(Transferencia envio, UUID origenId, EstadoTransferencia nuevo) {
+        Cuenta origen = cuentas.buscarParaMover(origenId);
+        origen.depositar(envio.getMonto());
+        asientos.save(Asiento.devolucion(origenId, envio.getId(), envio.getMonto()));
+        envio.cambiarEstado(nuevo);
+    }
+
     // Completar y deshacer bloquean la misma fila: si coinciden, uno espera y ve lo que hizo el otro.
-    private Transferencia bloquear(UUID id) {
+    Transferencia bloquear(UUID id) {
         return transferencias.buscarYBloquear(id).orElseThrow(EsperaService::noExiste);
     }
 
@@ -114,7 +119,7 @@ public class EsperaService {
         }
     }
 
-    private static ResponseStatusException noExiste() {
+    static ResponseStatusException noExiste() {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe ese envío");
     }
 }
