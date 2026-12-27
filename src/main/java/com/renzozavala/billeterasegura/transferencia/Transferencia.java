@@ -3,6 +3,8 @@ package com.renzozavala.billeterasegura.transferencia;
 import com.renzozavala.billeterasegura.cuenta.Cuenta;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -40,17 +42,28 @@ public class Transferencia {
     @Column(name = "creada_en", nullable = false)
     private Instant creadaEn;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 12)
+    private EstadoTransferencia estado;
+
     protected Transferencia() {
         // Lo necesita JPA
     }
 
-    public Transferencia(UUID claveEnvio, Cuenta origen, Cuenta destino, BigDecimal monto, String concepto) {
+    public Transferencia(
+            UUID claveEnvio,
+            Cuenta origen,
+            Cuenta destino,
+            BigDecimal monto,
+            String concepto,
+            EstadoTransferencia estado) {
         this.id = UUID.randomUUID();
         this.claveEnvio = claveEnvio;
         this.origen = origen;
         this.destino = destino;
         this.monto = monto;
         this.concepto = concepto;
+        this.estado = estado;
         this.creadaEn = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
@@ -76,6 +89,10 @@ public class Transferencia {
 
     public String getConcepto() {
         return concepto;
+    }
+
+    public EstadoTransferencia getEstado() {
+        return estado;
     }
 
     public Instant getCreadaEn() {

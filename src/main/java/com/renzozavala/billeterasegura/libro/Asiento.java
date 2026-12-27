@@ -2,6 +2,8 @@ package com.renzozavala.billeterasegura.libro;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
@@ -13,6 +15,13 @@ import java.util.UUID;
 @Entity
 @Table(name = "asientos")
 public class Asiento {
+
+    public enum Tipo {
+        SALDO_INICIAL,
+        SALIDA,
+        ENTRADA,
+        DEVOLUCION
+    }
 
     @Id
     private UUID id;
@@ -29,27 +38,32 @@ public class Asiento {
     @Column(name = "creado_en", nullable = false)
     private Instant creadoEn;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 15)
+    private Tipo tipo;
+
     protected Asiento() {
         // Lo necesita JPA
     }
 
-    private Asiento(UUID cuentaId, UUID transferenciaId, BigDecimal monto) {
+    private Asiento(UUID cuentaId, UUID transferenciaId, BigDecimal monto, Tipo tipo) {
         this.id = UUID.randomUUID();
         this.cuentaId = cuentaId;
         this.transferenciaId = transferenciaId;
         this.monto = monto;
+        this.tipo = tipo;
         this.creadoEn = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     public static Asiento saldoInicial(UUID cuentaId, BigDecimal monto) {
-        return new Asiento(cuentaId, null, monto);
+        return new Asiento(cuentaId, null, monto, Tipo.SALDO_INICIAL);
     }
 
     public static Asiento salida(UUID cuentaId, UUID transferenciaId, BigDecimal monto) {
-        return new Asiento(cuentaId, transferenciaId, monto.negate());
+        return new Asiento(cuentaId, transferenciaId, monto.negate(), Tipo.SALIDA);
     }
 
     public static Asiento entrada(UUID cuentaId, UUID transferenciaId, BigDecimal monto) {
-        return new Asiento(cuentaId, transferenciaId, monto);
+        return new Asiento(cuentaId, transferenciaId, monto, Tipo.ENTRADA);
     }
 }

@@ -19,7 +19,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 
-@SpringBootTest
+// Sin retenciones: aqui se prueban las transferencias, no el antifraude.
+@SpringBootTest(properties = "app.antifraude.umbral=101")
 @AutoConfigureMockMvc
 @Import(PostgresDePrueba.class)
 class ConcurrenciaTest {

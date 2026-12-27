@@ -1,10 +1,15 @@
 package com.renzozavala.billeterasegura.transferencia;
 
+import com.renzozavala.billeterasegura.antifraude.Antifraude;
+import com.renzozavala.billeterasegura.antifraude.EvaluadorRiesgo.Envio;
+import com.renzozavala.billeterasegura.antifraude.EvaluadorRiesgo.Resultado;
 import com.renzozavala.billeterasegura.cuenta.Cuenta;
 import com.renzozavala.billeterasegura.cuenta.CuentaService;
 import com.renzozavala.billeterasegura.error.MismaCuentaException;
 import com.renzozavala.billeterasegura.libro.Asiento;
 import com.renzozavala.billeterasegura.libro.AsientoRepository;
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -21,12 +26,17 @@ public class TransferenciaService {
     private final CuentaService cuentas;
     private final TransferenciaRepository transferencias;
     private final AsientoRepository asientos;
+    private final Antifraude antifraude;
 
     public TransferenciaService(
-            CuentaService cuentas, TransferenciaRepository transferencias, AsientoRepository asientos) {
+            CuentaService cuentas,
+            TransferenciaRepository transferencias,
+            AsientoRepository asientos,
+            Antifraude antifraude) {
         this.cuentas = cuentas;
         this.transferencias = transferencias;
         this.asientos = asientos;
+        this.antifraude = antifraude;
     }
 
     /** Todo ocurre en una transaccion: si un paso falla, no se guarda ninguno. */
@@ -51,13 +61,23 @@ public class TransferenciaService {
             return comprobarMismoEnvio(anterior.get(), datos);
         }
 
+        BigDecimal saldoAntes = origen.getSaldo();
         origen.retirar(datos.monto());
-        destino.depositar(datos.monto());
+
+        List<Resultado> riesgos = antifraude.evaluar(
+                new Envio(origenId, destinoId, datos.monto(), saldoAntes, Instant.now()));
+        boolean retenida = antifraude.debeRetener(riesgos);
+        EstadoTransferencia estado = retenida ? EstadoTransferencia.RETENIDA : EstadoTransferencia.COMPLETADA;
 
         Transferencia envio = transferencias.save(
-                new Transferencia(claveEnvio, origen, destino, datos.monto(), datos.concepto()));
+                new Transferencia(claveEnvio, origen, destino, datos.monto(), datos.concepto(), estado));
         asientos.save(Asiento.salida(origenId, envio.getId(), datos.monto()));
-        asientos.save(Asiento.entrada(destinoId, envio.getId(), datos.monto()));
+        // Si queda retenida, el dinero sale de quien envia, pero no llega hasta que un analista la apruebe.
+        if (!retenida) {
+            destino.depositar(datos.monto());
+            asientos.save(Asiento.entrada(destinoId, envio.getId(), datos.monto()));
+        }
+        antifraude.guardar(envio.getId(), riesgos);
         return envio;
     }
 

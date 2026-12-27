@@ -7,7 +7,13 @@ import java.util.UUID;
 
 /** Una transferencia vista desde una de las dos cuentas. */
 public record MovimientoResponse(
-        UUID transferenciaId, Tipo tipo, String contraparte, BigDecimal monto, String concepto, Instant fecha) {
+        UUID transferenciaId,
+        Tipo tipo,
+        String contraparte,
+        BigDecimal monto,
+        String concepto,
+        EstadoTransferencia estado,
+        Instant fecha) {
 
     public enum Tipo {
         ENVIADA,
@@ -23,6 +29,7 @@ public record MovimientoResponse(
                 contraparte.getTitular(),
                 t.getMonto(),
                 t.getConcepto(),
+                t.getEstado(),
                 t.getCreadaEn());
     }
 }
