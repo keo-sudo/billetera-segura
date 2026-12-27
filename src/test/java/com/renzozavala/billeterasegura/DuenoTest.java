@@ -20,7 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.espera.monto-minimo=1000000")
 @AutoConfigureMockMvc
 @Import(PostgresDePrueba.class)
 class DuenoTest {

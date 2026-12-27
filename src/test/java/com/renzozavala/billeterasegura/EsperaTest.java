@@ -61,7 +61,7 @@ class EsperaTest {
     }
 
     @Test
-    void unEnvioAAlguienNuevoEsperaYLuegoLlegaSolo() {
+    void unEnvioEsperaYLuegoLlegaSolo() {
         Transferencia envio = enviar("200");
 
         assertThat(envio.getEstado()).isEqualTo(EstadoTransferencia.EN_ESPERA);
@@ -71,13 +71,15 @@ class EsperaTest {
         tarea.completarVencidas();
 
         comprobarSaldos("800", "1200");
-        // Ya se conocen: el siguiente llega al instante.
-        assertThat(enviar("100").getEstado()).isEqualTo(EstadoTransferencia.COMPLETADA);
     }
 
     @Test
-    void unMontoPequenoLlegaAlInstante() {
-        assertThat(enviar("49.99").getEstado()).isEqualTo(EstadoTransferencia.COMPLETADA);
+    void soloEsperaLaPrimeraVezSinImportarElMonto() {
+        Transferencia primero = enviar("0.50");
+        assertThat(primero.getEstado()).isEqualTo(EstadoTransferencia.EN_ESPERA);
+
+        espera.entregarYa(primero.getId(), usuarioAna);
+        assertThat(enviar("200").getEstado()).isEqualTo(EstadoTransferencia.COMPLETADA);
     }
 
     @Test

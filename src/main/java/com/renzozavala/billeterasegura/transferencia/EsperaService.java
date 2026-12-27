@@ -38,7 +38,7 @@ public class EsperaService {
         this.montoMinimo = montoMinimo;
     }
 
-    /** Espera si va a alguien nuevo y no es un monto pequeno. */
+    /** Espera la primera vez que se le envia a alguien: ahi es mas facil equivocarse. */
     public boolean debeEsperar(UUID origenId, UUID destinoId, BigDecimal monto) {
         return monto.compareTo(montoMinimo) >= 0
                 && !transferencias.existsByOrigenIdAndDestinoIdAndEstado(

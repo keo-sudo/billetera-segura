@@ -101,7 +101,7 @@ export default function Comprobante({ envio, alVolver }) {
 
       {texto && <p className="explica" role="status">{texto}</p>}
       {sePuedeDeshacer && (
-        <button className="enlace" onClick={() => resolver('entregar')} disabled={cargando}>Enviar ya</button>
+        <button className="enviar-ya" onClick={() => resolver('entregar')} disabled={cargando}>Enviar ya</button>
       )}
 
       <section className="recibo">

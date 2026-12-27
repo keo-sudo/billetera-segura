@@ -22,7 +22,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.espera.monto-minimo=1000000")
 @AutoConfigureMockMvc
 @Import(PostgresDePrueba.class)
 class ContactosTest {

@@ -12,9 +12,9 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface TransferenciaRepository extends JpaRepository<Transferencia, UUID> {
 
-    Optional<Transferencia> findByOrigenIdAndClaveEnvio(UUID origenId, UUID claveEnvio);
-
     boolean existsByOrigenIdAndDestinoIdAndEstado(UUID origenId, UUID destinoId, EstadoTransferencia estado);
+
+    Optional<Transferencia> findByOrigenIdAndClaveEnvio(UUID origenId, UUID claveEnvio);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM Transferencia t WHERE t.id = :id")

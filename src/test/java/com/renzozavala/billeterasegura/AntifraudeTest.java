@@ -23,7 +23,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.espera.monto-minimo=1000000")
 @AutoConfigureMockMvc
 @Import(PostgresDePrueba.class)
 class AntifraudeTest {
