@@ -15,6 +15,9 @@ public interface CuentaRepository extends JpaRepository<Cuenta, UUID> {
 
     boolean existsByIdAndUsuarioId(UUID id, UUID usuarioId);
 
+    @Query("SELECT c FROM Cuenta c JOIN Usuario u ON u.id = c.usuarioId WHERE u.celular = :celular")
+    Optional<Cuenta> buscarPorCelular(String celular);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM Cuenta c WHERE c.id = :id")
     Optional<Cuenta> buscarYBloquear(UUID id);

@@ -36,21 +36,24 @@ public class AuthService {
     }
 
     @Transactional
-    public Usuario registrar(String nombre, String correo, String contrasena) {
+    public Usuario registrar(String nombre, String correo, String celular, String contrasena) {
         // BCrypt solo admite 72 bytes, y una letra con tilde ocupa mas de uno.
         if (contrasena.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contrasena es demasiado larga");
         }
         String correoLimpio = limpiar(correo);
         if (usuarios.existsByCorreo(correoLimpio)) {
-            throw correoRepetido();
+            throw repetido("Ese correo ya esta registrado");
+        }
+        if (usuarios.existsByCelular(celular)) {
+            throw repetido("Ese celular ya esta registrado");
         }
         try {
             return usuarios.saveAndFlush(
-                    new Usuario(nombre.strip(), correoLimpio, codificador.encode(contrasena)));
+                    new Usuario(nombre.strip(), correoLimpio, celular, codificador.encode(contrasena)));
         } catch (DataIntegrityViolationException e) {
             // Dos registros iguales a la vez: la base solo acepta uno.
-            throw correoRepetido();
+            throw repetido("Ese correo o celular ya esta registrado");
         }
     }
 
@@ -89,7 +92,7 @@ public class AuthService {
         return correo.strip().toLowerCase(Locale.ROOT);
     }
 
-    private static ResponseStatusException correoRepetido() {
-        return new ResponseStatusException(HttpStatus.CONFLICT, "Ese correo ya esta registrado");
+    private static ResponseStatusException repetido(String mensaje) {
+        return new ResponseStatusException(HttpStatus.CONFLICT, mensaje);
     }
 }

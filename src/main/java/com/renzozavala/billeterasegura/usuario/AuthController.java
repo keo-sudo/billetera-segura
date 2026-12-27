@@ -6,6 +6,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -33,6 +35,10 @@ public class AuthController {
             @Size(max = 254, message = "El correo es demasiado largo")
             String correo,
 
+            @NotNull(message = "El celular es obligatorio")
+            @Pattern(regexp = "9[0-9]{8}", message = "El celular debe tener 9 digitos y empezar con 9")
+            String celular,
+
             @NotBlank(message = "La contrasena es obligatoria")
             @Size(min = 10, max = 72, message = "La contrasena debe tener entre 10 y 72 caracteres")
             String contrasena) {
@@ -52,10 +58,10 @@ public class AuthController {
     }
 
     // No incluye el hash de la contrasena: nunca debe salir de la app.
-    public record UsuarioResponse(UUID id, String nombre, String correo, Usuario.Rol rol) {
+    public record UsuarioResponse(UUID id, String nombre, String correo, String celular, Usuario.Rol rol) {
 
         static UsuarioResponse de(Usuario u) {
-            return new UsuarioResponse(u.getId(), u.getNombre(), u.getCorreo(), u.getRol());
+            return new UsuarioResponse(u.getId(), u.getNombre(), u.getCorreo(), u.getCelular(), u.getRol());
         }
     }
 
@@ -69,7 +75,8 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Registrarse")
     public UsuarioResponse registrar(@Valid @RequestBody RegistroRequest datos) {
-        return UsuarioResponse.de(servicio.registrar(datos.nombre(), datos.correo(), datos.contrasena()));
+        return UsuarioResponse.de(
+                servicio.registrar(datos.nombre(), datos.correo(), datos.celular(), datos.contrasena()));
     }
 
     @PostMapping("/login")

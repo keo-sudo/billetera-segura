@@ -141,7 +141,7 @@ class TransferenciasTest {
     }
 
     private UUID registrar(String nombre) {
-        return usuarios.registrar(nombre, UUID.randomUUID() + "@example.com", "una-clave-de-prueba").getId();
+               return usuarios.registrar(nombre, UUID.randomUUID() + "@example.com", DatosDePrueba.celular(), "una-clave-de-prueba").getId();
     }
 
     private static RequestPostProcessor como(UUID usuarioId) {

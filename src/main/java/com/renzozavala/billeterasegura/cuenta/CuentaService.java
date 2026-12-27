@@ -55,6 +55,13 @@ public class CuentaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Todavia no tienes una cuenta"));
     }
 
+    @Transactional(readOnly = true)
+    public Cuenta buscarPorCelular(String celular) {
+        return cuentas.buscarPorCelular(celular)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No hay ninguna cuenta con ese celular"));
+    }
+
     /** Si la cuenta es de otro responde igual que si no existiera, para no dar pistas. */
     @Transactional(readOnly = true)
     public void comprobarDueno(UUID cuentaId, UUID usuarioId) {

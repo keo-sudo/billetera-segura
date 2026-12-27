@@ -28,6 +28,9 @@ public class Usuario {
     @Column(nullable = false, length = 254)
     private String correo;
 
+    @Column(length = 9)
+    private String celular;
+
     @Column(name = "contrasena_hash", nullable = false, length = 100)
     private String contrasenaHash;
 
@@ -42,10 +45,11 @@ public class Usuario {
         // Lo necesita JPA
     }
 
-    public Usuario(String nombre, String correo, String contrasenaHash) {
+    public Usuario(String nombre, String correo, String celular, String contrasenaHash) {
         this.id = UUID.randomUUID();
         this.nombre = nombre;
         this.correo = correo;
+        this.celular = celular;
         this.contrasenaHash = contrasenaHash;
         this.rol = Rol.CLIENTE;
         this.creadoEn = Instant.now().truncatedTo(ChronoUnit.MICROS);
@@ -61,6 +65,10 @@ public class Usuario {
 
     public String getCorreo() {
         return correo;
+    }
+
+    public String getCelular() {
+        return celular;
     }
 
     public String getContrasenaHash() {

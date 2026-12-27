@@ -4,6 +4,7 @@ import com.renzozavala.billeterasegura.usuario.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Pattern;
 import java.net.URI;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -45,6 +46,12 @@ public class CuentaController {
     @Operation(summary = "Ver mi cuenta y mi saldo")
     public CuentaResponse mia(@AuthenticationPrincipal Jwt token) {
         return CuentaResponse.de(servicio.buscarDeUsuario(UUID.fromString(token.getSubject())));
+    }
+
+    @GetMapping("/por-celular/{celular}")
+    @Operation(summary = "Ver a quien le voy a enviar")
+    public DestinatarioResponse porCelular(@PathVariable @Pattern(regexp = "9[0-9]{8}") String celular) {
+        return DestinatarioResponse.de(servicio.buscarPorCelular(celular));
     }
 
     @GetMapping("/{id}")

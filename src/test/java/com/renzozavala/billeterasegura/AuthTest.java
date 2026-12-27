@@ -80,8 +80,8 @@ class AuthTest {
 
     private ResultActions registrar(String correo) throws Exception {
         return enviar("/api/auth/registro", """
-                {"nombre":"Ana","correo":"%s","contrasena":"%s"}
-                """.formatted(correo, CONTRASENA));
+                                {"nombre":"Ana","correo":"%s","celular":"%s","contrasena":"%s"}
+                """.formatted(correo, DatosDePrueba.celular(), CONTRASENA));
     }
 
     private ResultActions entrar(String correo, String contrasena) throws Exception {
