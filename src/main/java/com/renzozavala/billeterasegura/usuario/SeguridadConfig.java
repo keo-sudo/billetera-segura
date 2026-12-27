@@ -32,9 +32,11 @@ public class SeguridadConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rutas -> rutas
-                        .requestMatchers("/api/auth/yo").authenticated()
-                        // Temporal: las cuentas y transferencias se cierran en la parte B.
-                        .anyRequest().permitAll())
+                                                .requestMatchers("/api/auth/registro", "/api/auth/login").permitAll()
+                        .requestMatchers("/api-docs", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/actuator/health").permitAll()
+                        // Todo lo demas pide token, incluso las rutas que agreguemos despues.
+                        .anyRequest().authenticated())
                 .oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()))
                 .build();
     }

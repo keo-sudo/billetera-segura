@@ -9,6 +9,12 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface CuentaRepository extends JpaRepository<Cuenta, UUID> {
 
+    Optional<Cuenta> findByUsuarioId(UUID usuarioId);
+
+    boolean existsByUsuarioId(UUID usuarioId);
+
+    boolean existsByIdAndUsuarioId(UUID id, UUID usuarioId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM Cuenta c WHERE c.id = :id")
     Optional<Cuenta> buscarYBloquear(UUID id);

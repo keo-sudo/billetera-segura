@@ -5,8 +5,11 @@ import com.renzozavala.billeterasegura.libro.Asiento;
 import com.renzozavala.billeterasegura.libro.AsientoRepository;
 import java.math.BigDecimal;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CuentaService {
@@ -22,11 +25,23 @@ public class CuentaService {
         this.asientos = asientos;
     }
 
+    /** Cuenta sin dueno, solo para pruebas y demostraciones. */
     @Transactional
     public Cuenta crear(String titular) {
-        Cuenta cuenta = cuentas.save(new Cuenta(titular.strip(), SALDO_INICIAL));
-        asientos.save(Asiento.saldoInicial(cuenta.getId(), SALDO_INICIAL));
-        return cuenta;
+        return guardar(new Cuenta(null, titular, SALDO_INICIAL));
+    }
+
+    @Transactional
+    public Cuenta crear(String titular, UUID usuarioId) {
+        if (cuentas.existsByUsuarioId(usuarioId)) {
+            throw cuentaRepetida();
+        }
+        try {
+            return guardar(new Cuenta(usuarioId, titular, SALDO_INICIAL));
+        } catch (DataIntegrityViolationException e) {
+            // Dos pedidos a la vez: la base solo acepta una cuenta por usuario.
+            throw cuentaRepetida();
+        }
     }
 
     @Transactional(readOnly = true)
@@ -34,9 +49,33 @@ public class CuentaService {
         return cuentas.findById(id).orElseThrow(() -> new CuentaNoEncontradaException(id));
     }
 
+    @Transactional(readOnly = true)
+    public Cuenta buscarDeUsuario(UUID usuarioId) {
+        return cuentas.findByUsuarioId(usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Todavia no tienes una cuenta"));
+    }
+
+    /** Si la cuenta es de otro responde igual que si no existiera, para no dar pistas. */
+    @Transactional(readOnly = true)
+    public void comprobarDueno(UUID cuentaId, UUID usuarioId) {
+        if (!cuentas.existsByIdAndUsuarioId(cuentaId, usuarioId)) {
+            throw new CuentaNoEncontradaException(cuentaId);
+        }
+    }
+
     /** Busca la cuenta y la bloquea hasta que termine la transferencia. */
     @Transactional
     public Cuenta buscarParaMover(UUID id) {
         return cuentas.buscarYBloquear(id).orElseThrow(() -> new CuentaNoEncontradaException(id));
+    }
+
+    private Cuenta guardar(Cuenta nueva) {
+        Cuenta cuenta = cuentas.saveAndFlush(nueva);
+        asientos.save(Asiento.saldoInicial(cuenta.getId(), SALDO_INICIAL));
+        return cuenta;
+    }
+
+    private static ResponseStatusException cuentaRepetida() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "Ya tienes una cuenta");
     }
 }

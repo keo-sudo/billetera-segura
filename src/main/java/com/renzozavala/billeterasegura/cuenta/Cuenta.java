@@ -17,6 +17,9 @@ public class Cuenta {
     @Id
     private UUID id;
 
+    @Column(name = "usuario_id")
+    private UUID usuarioId;
+
     @Column(nullable = false, length = 100)
     private String titular;
 
@@ -30,8 +33,9 @@ public class Cuenta {
         // Lo necesita JPA
     }
 
-    public Cuenta(String titular, BigDecimal saldoInicial) {
+    public Cuenta(UUID usuarioId, String titular, BigDecimal saldoInicial) {
         this.id = UUID.randomUUID();
+        this.usuarioId = usuarioId;
         this.titular = titular;
         this.saldo = saldoInicial;
         this.creadaEn = Instant.now().truncatedTo(ChronoUnit.MICROS);
@@ -50,6 +54,10 @@ public class Cuenta {
 
     public UUID getId() {
         return id;
+    }
+
+    public UUID getUsuarioId() {
+        return usuarioId;
     }
 
     public String getTitular() {
