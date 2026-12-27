@@ -76,7 +76,6 @@ export default function Comprobante({ envio, alVolver }) {
 
   function explicacion() {
     if (enEspera && recibido) return 'Todavía no es tuyo: quien lo envió puede deshacerlo. Espera a que llegue.';
-    if (sePuedeDeshacer) return `Es tu primer envío a ${envio.nombre}. Si te equivocaste, aún puedes deshacerlo.`;
     if (estado === 'RETENIDA') return 'Estamos revisando este envío para protegerte. El dinero todavía no llega.';
     if (estado === 'DESHECHA') return 'El dinero volvió completo a tu cuenta.';
     if (estado === 'RECHAZADA') return 'No se completó por seguridad. El dinero volvió a tu cuenta.';
@@ -100,9 +99,6 @@ export default function Comprobante({ envio, alVolver }) {
       </section>
 
       {texto && <p className="explica" role="status">{texto}</p>}
-      {sePuedeDeshacer && (
-        <button className="enviar-ya" onClick={() => resolver('entregar')} disabled={cargando}>Enviar ya</button>
-      )}
 
       <section className="recibo">
         <div className="persona">
@@ -132,7 +128,13 @@ export default function Comprobante({ envio, alVolver }) {
         {completada && (
           <button className="boton contorno" onClick={compartir}>{copiado ? 'Copiado' : 'Compartir'}</button>
         )}
-        <button className="boton principal" onClick={alVolver}>Volver</button>
+        {sePuedeDeshacer ? (
+          <button className="boton principal" onClick={() => resolver('entregar')} disabled={cargando}>
+            Enviar ya
+          </button>
+        ) : (
+          <button className="boton principal" onClick={alVolver}>Volver</button>
+        )}
       </footer>
     </main>
   );

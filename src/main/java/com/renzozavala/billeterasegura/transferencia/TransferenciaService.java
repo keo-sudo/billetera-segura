@@ -73,7 +73,7 @@ public class TransferenciaService {
         EstadoTransferencia estado = EstadoTransferencia.COMPLETADA;
         if (antifraude.debeRetener(riesgos)) {
             estado = EstadoTransferencia.RETENIDA;
-        } else if (espera.debeEsperar(origenId, destinoId, datos.monto())) {
+        } else if (espera.debeEsperar(datos.monto())) {
             estado = EstadoTransferencia.EN_ESPERA;
             llegaEn = espera.horaDeLlegada();
         }

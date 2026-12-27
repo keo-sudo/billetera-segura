@@ -3,7 +3,7 @@ import { pedir } from './api.js';
 import { celularConEspacios, iniciales, soles } from './formato.js';
 import usePedir from './usePedir.js';
 
-const PASOS = ['¿A quién le envías?', '¿Cuánto envías?', 'Revisa tu envío'];
+const PASOS = ['¿A quién le envías?', '¿Cuánto envías?'];
 const MONTOS = [10, 20, 50, 100];
 const MAXIMO_CENTIMOS = 99_999_999;
 
@@ -78,14 +78,14 @@ export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviad
   const disponible = Math.round(cuenta.saldo * 100);
   const alcanza = centimos <= disponible;
   const esNuevo = contactos !== null && !contactos.some((c) => c.celular === celular);
-  const sePuedeSeguir = [Boolean(destino), centimos > 0 && alcanza, !cargando][paso];
+  const sePuedeSeguir = [Boolean(destino), centimos > 0 && alcanza && !cargando][paso];
 
   async function continuar(evento) {
     evento.preventDefault();
-    // Un doble toque en Continuar no debe enviar sin que se alcance a revisar.
+    // Un doble toque en Continuar no debe enviar por accidente.
     if (!sePuedeSeguir || Date.now() - cambioDePaso.current < 600) return;
-    if (paso < 2) {
-      setPaso(paso + 1);
+    if (paso === 0) {
+      setPaso(1);
       return;
     }
     setCargando(true);
@@ -113,13 +113,13 @@ export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviad
       <header className="pasos">
         <button
           className="redondo"
-          onClick={() => (paso === 0 ? alVolver() : setPaso(paso - 1))}
+          onClick={() => (paso === 0 ? alVolver() : setPaso(0))}
           aria-label={paso === 0 ? 'Volver al inicio' : 'Volver al paso anterior'}
         >
           ←
         </button>
         <strong>Enviar dinero</strong>
-        <span>{paso + 1} de 3</span>
+        <span>{paso + 1} de 2</span>
       </header>
       <div className="avance" aria-hidden="true">
         {PASOS.map((titulo, i) => <i key={titulo} className={i <= paso ? 'hecho' : ''} />)}
@@ -227,37 +227,10 @@ export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviad
           </>
         )}
 
-        {paso === 2 && (
-          <>
-            <section className="resumen">
-              <small>Vas a enviar</small>
-              <p>{soles(monto)}</p>
-            </section>
-            <section className="recibo">
-              <dl className="sin-linea">
-                <div><dt>Para</dt><dd>{destino.nombre}</dd></div>
-                <div><dt>Celular</dt><dd>{celularConEspacios(celular)}</dd></div>
-                {concepto.trim() && <div><dt>Mensaje</dt><dd>{concepto.trim()}</dd></div>}
-                <div><dt>Comisión</dt><dd>Gratis</dd></div>
-                <div><dt>Te quedarán</dt><dd>{soles((disponible - centimos) / 100)}</dd></div>
-              </dl>
-            </section>
-            {contactos !== null && (
-              <p className="aviso">
-                {esNuevo ? (
-                  <><strong>Es la primera vez que le envías.</strong> Tendrás 1 minuto para deshacerlo.</>
-                ) : (
-                  <><strong>Ya le enviaste antes.</strong> Le llega al instante y no se puede deshacer.</>
-                )}
-              </p>
-            )}
-          </>
-        )}
-
         <footer className="pie">
           {error && <p className="error" role="alert">{error}</p>}
           <button className="boton principal con-flecha" disabled={!sePuedeSeguir}>
-            {paso < 2 ? 'Continuar' : cargando ? 'Enviando…' : `Enviar ${soles(monto)}`}
+            {paso === 0 ? 'Continuar' : cargando ? 'Enviando…' : centimos > 0 ? `Enviar ${soles(monto)}` : 'Enviar'}
             <span aria-hidden="true">→</span>
           </button>
         </footer>

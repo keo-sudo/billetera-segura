@@ -206,16 +206,11 @@ button:disabled { cursor: wait; opacity: 0.6; }
 .explica { font-size: 15px; line-height: 1.45; text-align: center; }
 .exito .cuenta { margin-top: 4px; font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--verde); }
 
-.enviar-ya {
-  align-self: center; min-height: 44px; padding: 0 22px; border: 0; border-radius: 22px;
-  background: var(--tinta); color: #fff; font-size: 15px; font-weight: 600;
-}
-
-/* Enviar en tres pasos */
+/* Enviar en dos pasos */
 .pasos { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
 .pasos strong { font-size: 16px; }
 .pasos span { font-size: 13px; color: var(--gris); text-align: right; white-space: nowrap; }
-.avance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.avance { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .avance i { height: 4px; border-radius: 2px; background: var(--linea); }
 .avance .hecho { background: var(--verde-sombra); }
 .pregunta { font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
@@ -256,10 +251,5 @@ button:disabled { cursor: wait; opacity: 0.6; }
 }
 .montos button[aria-pressed='true'] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
 
-.resumen { padding: 26px 20px; border-radius: 24px; background: var(--tinta); color: #fff; text-align: center; }
-.resumen small { font-size: 14px; color: #d6dad1; }
-.resumen p { font-size: 46px; line-height: 1.2; font-weight: 700; letter-spacing: -0.03em; overflow-wrap: anywhere; }
-.recibo .sin-linea { margin: 0; padding: 0; border: 0; }
-.aviso { padding: 14px 16px; border-radius: 16px; background: var(--verde-claro); font-size: 14px; line-height: 1.45; }
 .boton.con-flecha:disabled { background: var(--linea); color: var(--gris); opacity: 1; cursor: not-allowed; }
 .boton.con-flecha:disabled span { background: #a9aea4; }

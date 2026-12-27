@@ -74,12 +74,10 @@ class EsperaTest {
     }
 
     @Test
-    void soloEsperaLaPrimeraVezSinImportarElMonto() {
-        Transferencia primero = enviar("0.50");
-        assertThat(primero.getEstado()).isEqualTo(EstadoTransferencia.EN_ESPERA);
+    void todosLosEnviosEsperanAunqueYaSeConozcan() {
+        espera.entregarYa(enviar("200").getId(), usuarioAna);
 
-        espera.entregarYa(primero.getId(), usuarioAna);
-        assertThat(enviar("200").getEstado()).isEqualTo(EstadoTransferencia.COMPLETADA);
+        assertThat(enviar("0.50").getEstado()).isEqualTo(EstadoTransferencia.EN_ESPERA);
     }
 
     @Test
