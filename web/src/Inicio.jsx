@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Avisos from './Avisos.jsx';
 import { soles } from './formato.js';
 import Icono from './Icono.jsx';
 import Movimiento from './Movimiento.jsx';
@@ -16,6 +17,7 @@ export default function Inicio({ cuenta, ir }) {
           <h1>{cuenta.titular}</h1>
         </div>
       </header>
+      <Avisos ir={ir} />
 
       <section className="saldo" aria-label="Saldo">
         <Orbitas />

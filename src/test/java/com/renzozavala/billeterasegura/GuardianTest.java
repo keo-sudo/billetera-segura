@@ -110,6 +110,13 @@ class GuardianTest {
     }
 
     @Test
+    void conGuardianSeRetieneUnMontoAltoHaciaAlguienNuevo() {
+        assertThat(enviar(ana, luis, "600").getEstado()).isEqualTo(EstadoTransferencia.RETENIDA);
+        // Rosa no tiene guardian: el mismo envio solo espera el minuto para deshacer.
+        assertThat(enviar(rosa, luis, "600").getEstado()).isEqualTo(EstadoTransferencia.EN_ESPERA);
+    }
+
+    @Test
     void elGuardianRechazaYElDineroVuelve() {
         UUID envio = enviarSospechoso(luis);
 
@@ -257,10 +264,14 @@ class GuardianTest {
 
     /** Monto alto, que vacia la cuenta y hacia alguien nuevo: el antifraude lo retiene. */
     private UUID enviarSospechoso(UUID destino) {
-        Transferencia envio = servicio.transferir(
-                UUID.randomUUID(), new CrearTransferenciaRequest(ana, destino, new BigDecimal("950"), "Prueba"));
+        Transferencia envio = enviar(ana, destino, "950");
         assertThat(envio.getEstado()).isEqualTo(EstadoTransferencia.RETENIDA);
         return envio.getId();
+    }
+
+    private Transferencia enviar(UUID origen, UUID destino, String monto) {
+        return servicio.transferir(
+                UUID.randomUUID(), new CrearTransferenciaRequest(origen, destino, new BigDecimal(monto), "Prueba"));
     }
 
     private void crearPin(UUID usuarioId) {

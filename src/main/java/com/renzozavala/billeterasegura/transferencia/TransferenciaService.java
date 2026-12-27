@@ -7,6 +7,7 @@ import com.renzozavala.billeterasegura.cuenta.Cuenta;
 import com.renzozavala.billeterasegura.cuenta.CuentaService;
 import com.renzozavala.billeterasegura.error.MismaCuentaException;
 import com.renzozavala.billeterasegura.error.SaldoInsuficienteException;
+import com.renzozavala.billeterasegura.guardian.GuardianService;
 import com.renzozavala.billeterasegura.libro.Asiento;
 import com.renzozavala.billeterasegura.libro.AsientoRepository;
 import com.renzozavala.billeterasegura.pin.ModoEmergencia;
@@ -31,6 +32,7 @@ public class TransferenciaService {
     private final Antifraude antifraude;
     private final EsperaService espera;
     private final ModoEmergencia emergencia;
+    private final GuardianService guardianes;
 
     public TransferenciaService(
             CuentaService cuentas,
@@ -38,13 +40,15 @@ public class TransferenciaService {
             AsientoRepository asientos,
             Antifraude antifraude,
             EsperaService espera,
-            ModoEmergencia emergencia) {
+            ModoEmergencia emergencia,
+            GuardianService guardianes) {
         this.cuentas = cuentas;
         this.transferencias = transferencias;
         this.asientos = asientos;
         this.antifraude = antifraude;
         this.espera = espera;
         this.emergencia = emergencia;
+        this.guardianes = guardianes;
     }
 
     /** Todo ocurre en una transaccion: si un paso falla, no se guarda ninguno. */
@@ -80,7 +84,7 @@ public class TransferenciaService {
                 new Envio(origenId, destinoId, datos.monto(), saldoAntes, Instant.now()));
         Instant llegaEn = null;
         EstadoTransferencia estado = EstadoTransferencia.COMPLETADA;
-        if (antifraude.debeRetener(riesgos)) {
+        if (antifraude.debeRetener(riesgos, guardianes.tieneGuardian(origen.getUsuarioId()))) {
             estado = EstadoTransferencia.RETENIDA;
         } else if (espera.debeEsperar(datos.monto())) {
             estado = EstadoTransferencia.EN_ESPERA;

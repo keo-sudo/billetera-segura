@@ -271,3 +271,25 @@ button:disabled { cursor: wait; opacity: 0.6; }
 .ajuste { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ajuste > div { display: flex; flex-direction: column; }
 .ajuste small { font-size: 13px; color: var(--gris); }
+
+/* Guardian */
+.avisos { display: flex; flex-direction: column; gap: 10px; }
+.aviso {
+  position: relative; width: 100%; padding: 14px 44px 14px 16px; border: 0; border-radius: 18px;
+  background: var(--verde-claro); text-align: left; display: flex; flex-direction: column; gap: 2px;
+}
+.aviso strong { font-size: 15px; }
+.aviso small { font-size: 13px; line-height: 1.4; }
+.aviso b { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+.aviso.peligro { padding-right: 16px; background: var(--rojo); color: #fff; }
+.revision { padding: 22px 20px; border-radius: 24px; background: var(--tinta); color: #fff; text-align: center; }
+.revision small { font-size: 15px; color: #d6dad1; }
+.revision p { font-size: 44px; line-height: 1.25; font-weight: 700; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.motivos { padding-bottom: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.motivos h2, .protegidos h2 { font-size: 16px; }
+.motivos ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.protegidos { display: flex; flex-direction: column; gap: 14px; padding-bottom: 16px; }
+.ajuste.recibo { padding-bottom: 16px; }
+.ajuste .borde { flex: none; padding: 0 14px; }
+.ajuste .dos-botones { flex: none; flex-direction: row; gap: 6px; }
+.relleno { background: var(--verde); border-color: var(--verde); }

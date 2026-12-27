@@ -34,6 +34,7 @@ export default function Comprobante({ envio, alVolver }) {
   const enEspera = estado === 'EN_ESPERA';
   const completada = estado === 'COMPLETADA';
   const sePuedeDeshacer = enEspera && !recibido && faltan > 0;
+  const sePuedeCancelar = estado === 'RETENIDA' && !recibido;
   const operacion = envio.id.slice(0, 8).toUpperCase();
 
   useEffect(() => {
@@ -76,7 +77,7 @@ export default function Comprobante({ envio, alVolver }) {
 
   function explicacion() {
     if (enEspera && recibido) return 'Todavía no es tuyo: quien lo envió puede deshacerlo. Espera a que llegue.';
-    if (estado === 'RETENIDA') return 'Estamos revisando este envío para protegerte. El dinero todavía no llega.';
+    if (estado === 'RETENIDA') return 'Lo retuvimos porque se ve inusual. Si nadie lo aprueba en 24 horas, el dinero vuelve a tu cuenta.';
     if (estado === 'DESHECHA') return 'El dinero volvió completo a tu cuenta.';
     if (estado === 'RECHAZADA') return 'No se completó por seguridad. El dinero volvió a tu cuenta.';
     return '';
@@ -119,10 +120,15 @@ export default function Comprobante({ envio, alVolver }) {
       <p className="nota">Dinero ficticio, sin valor real</p>
       {error && <p className="error" role="alert">{error}</p>}
 
-      <footer className={completada || sePuedeDeshacer ? 'pie dos' : 'pie'}>
+      <footer className={completada || sePuedeDeshacer || sePuedeCancelar ? 'pie dos' : 'pie'}>
         {sePuedeDeshacer && (
           <button className="boton contorno" onClick={() => resolver('deshacer')} disabled={cargando}>
             Deshacer
+          </button>
+        )}
+        {sePuedeCancelar && (
+          <button className="boton contorno" onClick={() => resolver('deshacer')} disabled={cargando}>
+            Cancelar envío
           </button>
         )}
         {completada && (

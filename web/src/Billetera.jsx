@@ -4,11 +4,13 @@ import Comprobante from './Comprobante.jsx';
 import Contactos from './Contactos.jsx';
 import CrearPin from './CrearPin.jsx';
 import Enviar from './Enviar.jsx';
+import Guardian from './Guardian.jsx';
 import Historial from './Historial.jsx';
 import Icono from './Icono.jsx';
 import Inicio from './Inicio.jsx';
 import Perfil from './Perfil.jsx';
 import Recibir from './Recibir.jsx';
+import Revisar from './Revisar.jsx';
 
 const PESTANAS = [
   { nombre: 'inicio', texto: 'Inicio' },
@@ -86,7 +88,11 @@ export default function Billetera({ alSalir, alCrearPin }) {
       case 'recibir':
         return <Recibir alVolver={volver} />;
       case 'perfil':
-        return <Perfil alSalir={alSalir} alAbrirPin={(yaTiene) => ir('pin', { yaTiene })} />;
+        return <Perfil alSalir={alSalir} ir={ir} />;
+      case 'guardian':
+        return <Guardian actual={vista.actual} alVolver={() => ir('perfil')} />;
+      case 'revisar':
+        return <Revisar envio={vista.envio} alVolver={volver} />;
       case 'pin':
         return (
           <CrearPin

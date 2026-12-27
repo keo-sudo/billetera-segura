@@ -72,6 +72,12 @@ public class GuardianService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public boolean tieneGuardian(UUID usuarioId) {
+        // Las cuentas de prueba y demostracion no tienen dueno.
+        return usuarioId != null && guardianes.findById(usuarioId).filter(Guardian::cuida).isPresent();
+    }
+
     /** Si el propio guardian esta en una emergencia, no puede decidir por nadie. */
     @Transactional(readOnly = true)
     public boolean puedeRevisar(UUID guardianId, UUID protegidoId) {

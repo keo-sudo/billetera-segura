@@ -16,25 +16,32 @@ public class Antifraude {
     private final List<EvaluadorRiesgo> evaluadores;
     private final EntityManager base;
     private final int umbral;
+    private final int umbralConGuardian;
 
     public Antifraude(
             List<EvaluadorRiesgo> evaluadores,
             EntityManager base,
-            @Value("${app.antifraude.umbral}") int umbral) {
+            @Value("${app.antifraude.umbral}") int umbral,
+            @Value("${app.antifraude.umbral-con-guardian}") int umbralConGuardian) {
         this.evaluadores = evaluadores;
         this.base = base;
         this.umbral = umbral;
+        this.umbralConGuardian = umbralConGuardian;
     }
 
     public List<Resultado> evaluar(Envio envio) {
         return evaluadores.stream().map(evaluador -> evaluador.evaluar(envio)).toList();
     }
 
-    /** Solo las reglas pueden retener. Los demas puntajes informan al analista. */
-    public boolean debeRetener(List<Resultado> resultados) {
+    /**
+     * Solo las reglas pueden retener. Los demas puntajes son informativos.
+     * Con guardian se retiene antes, porque hay alguien que puede aprobar el envio.
+     */
+    public boolean debeRetener(List<Resultado> resultados, boolean conGuardian) {
+        int minimo = conGuardian ? umbralConGuardian : umbral;
         return resultados.stream()
                 .filter(resultado -> ReglasAntifraude.ORIGEN.equals(resultado.origen()))
-                .anyMatch(resultado -> resultado.puntaje() >= umbral);
+                .anyMatch(resultado -> resultado.puntaje() >= minimo);
     }
 
     @Transactional

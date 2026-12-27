@@ -124,7 +124,7 @@ class AntifraudeTest {
 
     @Test
     void unPuntajeMaximoDeLaIaNoRetienePorSiSolo() {
-        assertThat(antifraude.debeRetener(List.of(new Resultado("IA", "v1", 100, List.of())))).isFalse();
+        assertThat(antifraude.debeRetener(List.of(new Resultado("IA", "v1", 100, List.of())), true)).isFalse();
     }
 
     private Transferencia enviar(UUID origen, UUID destino, String monto) {
