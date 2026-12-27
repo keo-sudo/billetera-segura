@@ -1,4 +1,5 @@
 import { celularConEspacios, iniciales } from './formato.js';
+import { Cabecera, Dibujo } from './Piezas.jsx';
 import usePedir from './usePedir.js';
 
 export default function Contactos({ ir }) {
@@ -6,10 +7,9 @@ export default function Contactos({ ir }) {
 
   return (
     <main className="pantalla">
-      <header className="cabecera">
-        <button className="redondo" onClick={() => ir('inicio')} aria-label="Volver al inicio">←</button>
-      </header>
-      <h1 className="titular mediano">Tus <span className="marcador">contactos</span></h1>
+      <Cabecera alVolver={() => ir('inicio')} />
+      <Dibujo nombre="contactos" clase="banda clara" />
+      <h1 className="titular">Tus<br /><span className="marcador">contactos</span></h1>
 
       {error && <p className="error" role="alert">{error}</p>}
       {!datos && !error && <p role="status">Cargando…</p>}

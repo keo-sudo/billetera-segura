@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { obtenerCuenta } from './api.js';
+import Compartir from './Compartir.jsx';
 import Comprobante from './Comprobante.jsx';
 import Contactos from './Contactos.jsx';
 import CrearPin from './CrearPin.jsx';
@@ -11,6 +12,7 @@ import Inicio from './Inicio.jsx';
 import Perfil from './Perfil.jsx';
 import Recibir from './Recibir.jsx';
 import Revisar from './Revisar.jsx';
+import Verificar from './Verificar.jsx';
 
 const PESTANAS = [
   { nombre: 'inicio', texto: 'Inicio' },
@@ -80,13 +82,29 @@ export default function Billetera({ alSalir, alCrearPin }) {
           />
         );
       case 'comprobante':
-        return <Comprobante envio={vista.envio} alVolver={() => ir(vista.desde ?? 'inicio')} />;
+        return (
+          <Comprobante
+            envio={vista.envio}
+            alVolver={() => ir(vista.desde ?? 'inicio')}
+            alCompartir={() => ir('compartir', { envio: vista.envio, desde: vista.desde })}
+          />
+        );
+      case 'compartir':
+        return (
+          <Compartir
+            envio={vista.envio}
+            titular={cuenta.titular}
+            alVolver={() => ir('comprobante', { envio: { ...vista.envio, estado: 'COMPLETADA' }, desde: vista.desde })}
+          />
+        );
+      case 'verificar':
+        return <Verificar alVolver={volver} />;
       case 'historial':
         return <Historial cuenta={cuenta} ir={ir} />;
       case 'contactos':
         return <Contactos ir={ir} />;
       case 'recibir':
-        return <Recibir alVolver={volver} />;
+        return <Recibir alVolver={volver} alVerificar={() => ir('verificar')} />;
       case 'perfil':
         return <Perfil alSalir={alSalir} ir={ir} />;
       case 'guardian':
@@ -121,7 +139,7 @@ export default function Billetera({ alSalir, alCrearPin }) {
               onClick={() => ir(nombre)}
               aria-current={vista.nombre === nombre ? 'page' : undefined}
             >
-              <span><Icono nombre={nombre} /></span>
+              <Icono nombre={nombre} />
               {texto}
             </button>
           ))}

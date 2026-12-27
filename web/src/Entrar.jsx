@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { entrar, pedir } from './api.js';
+import { Dibujo, Flecha } from './Piezas.jsx';
 
 export default function Entrar({ aviso, alEntrar }) {
   const [esRegistro, setEsRegistro] = useState(false);
@@ -34,12 +35,13 @@ export default function Entrar({ aviso, alEntrar }) {
 
   return (
     <main className="pantalla entrar">
-      <p className="marca"><span className="moneda" aria-hidden="true">S/</span> BilleteraSegura</p>
+      <p className="marca"><Dibujo nombre="marca" />BilleteraSegura</p>
+      {!esRegistro && <Dibujo nombre="entrar" clase="ilustracion" />}
 
       <h1 className="titular">
         {esRegistro
-          ? <>Crea tu <span className="marcador">cuenta</span></>
-          : <>Tu dinero, <span className="marcador">a salvo</span></>}
+          ? <>Crea tu<br /><span className="marcador">cuenta</span></>
+          : <>Tu dinero,<br /><span className="marcador">a salvo</span></>}
       </h1>
 
       <form onSubmit={enviar} key={esRegistro ? 'registro' : 'login'}>
@@ -63,8 +65,9 @@ export default function Entrar({ aviso, alEntrar }) {
 
         {(error || aviso) && <p className="error" role="alert">{error || aviso}</p>}
 
-        <button className="boton principal" disabled={cargando}>
+        <button className="boton principal con-flecha" disabled={cargando}>
           {cargando ? 'Un momento…' : esRegistro ? 'Crear cuenta' : 'Entrar'}
+          <Flecha />
         </button>
       </form>
 

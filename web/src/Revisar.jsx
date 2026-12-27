@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { pedir } from './api.js';
-import { fecha, soles } from './formato.js';
+import { fecha, iniciales, soles } from './formato.js';
+import { Cabecera, Dibujo } from './Piezas.jsx';
 
 /** El guardian decide sobre un envio retenido. Ve los motivos, pero nunca el saldo de la persona. */
 export default function Revisar({ envio, alVolver }) {
@@ -21,18 +22,21 @@ export default function Revisar({ envio, alVolver }) {
 
   return (
     <main className="pantalla alta">
-      <header className="cabecera">
-        <button className="redondo" onClick={alVolver} aria-label="Volver al inicio">←</button>
-      </header>
-      <h1 className="titular mediano">Revisa este <span className="marcador">envío</span></h1>
+      <Cabecera alVolver={alVolver} />
+      <h1 className="titular">Revisa este<br /><span className="marcador">envío</span></h1>
 
       <section className="revision">
-        <small>{envio.de} quiere enviar</small>
+        <Dibujo nombre="revisar" clase="fondo" />
+        <div aria-hidden="true">
+          <span className="avatar claro">{iniciales(envio.de)}</span>
+          <Dibujo nombre="avion" />
+          <span className="avatar blanco">{iniciales(envio.para)}</span>
+        </div>
+        <small>{envio.de} quiere enviarle a {envio.para}</small>
         <p>{soles(envio.monto)}</p>
-        <small>a {envio.para}</small>
       </section>
 
-      <section className="recibo motivos">
+      <section className="motivos">
         <h2>Por qué se retuvo</h2>
         <ul>{envio.motivos.map((motivo) => <li key={motivo}>{motivo}</li>)}</ul>
         {envio.concepto && <p>Mensaje: {envio.concepto}</p>}
@@ -47,7 +51,7 @@ export default function Revisar({ envio, alVolver }) {
 
       {error && <p className="error" role="alert">{error}</p>}
       <footer className={envio.esParaMi ? 'pie' : 'pie dos'}>
-        <button className="boton contorno" onClick={() => decidir('rechazar')} disabled={cargando}>Rechazar</button>
+        <button className="boton contorno rojo" onClick={() => decidir('rechazar')} disabled={cargando}>Rechazar</button>
         {!envio.esParaMi && (
           <button className="boton principal" onClick={() => decidir('aprobar')} disabled={cargando}>Aprobar</button>
         )}

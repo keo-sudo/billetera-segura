@@ -1,20 +1,15 @@
 import { useEffect, useState } from 'react';
 import { pedir } from './api.js';
 import { celularConEspacios, fecha, iniciales, soles } from './formato.js';
+import { Persona, Portada } from './Piezas.jsx';
+import usePanel from './usePanel.js';
 
-const TITULOS = {
-  EN_ESPERA: 'En camino',
-  RETENIDA: 'En revisión',
-  DESHECHA: 'Envío deshecho',
-  RECHAZADA: 'Envío rechazado',
-};
-
-const DIBUJOS = {
-  COMPLETADA: 'M147 112l16 16 31-34',
-  EN_ESPERA: 'M170 84v28l18 12',
-  RETENIDA: 'M170 84v28l18 12',
-  DESHECHA: 'M152 93l36 36M188 93l-36 36',
-  RECHAZADA: 'M152 93l36 36M188 93l-36 36',
+const ESTADOS = {
+  COMPLETADA: { titulo: 'Envío listo', dibujo: 'envio-listo' },
+  EN_ESPERA: { titulo: 'En camino', dibujo: 'en-camino' },
+  RETENIDA: { titulo: 'En revisión', dibujo: 'en-revision' },
+  DESHECHA: { titulo: 'Envío deshecho', dibujo: 'deshecho' },
+  RECHAZADA: { titulo: 'Envío rechazado', dibujo: 'rechazado' },
 };
 
 function segundosHasta(momento) {
@@ -23,19 +18,18 @@ function segundosHasta(momento) {
 
 const reloj = (segundos) => `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
 
-export default function Comprobante({ envio, alVolver }) {
+export default function Comprobante({ envio, alVolver, alCompartir }) {
   const { recibido } = envio;
   const [estado, setEstado] = useState(envio.estado);
   const [faltan, setFaltan] = useState(() => segundosHasta(envio.llegaEn));
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
-  const [copiado, setCopiado] = useState(false);
 
   const enEspera = estado === 'EN_ESPERA';
   const completada = estado === 'COMPLETADA';
   const sePuedeDeshacer = enEspera && !recibido && faltan > 0;
   const sePuedeCancelar = estado === 'RETENIDA' && !recibido;
-  const operacion = envio.id.slice(0, 8).toUpperCase();
+  const { titulo, dibujo } = ESTADOS[estado];
 
   useEffect(() => {
     if (!enEspera) return undefined;
@@ -60,21 +54,6 @@ export default function Comprobante({ envio, alVolver }) {
     setCargando(false);
   }
 
-  async function compartir() {
-    const accion = recibido ? `Recibí ${soles(envio.monto)} de` : `Envié ${soles(envio.monto)} a`;
-    const texto = `${accion} ${envio.nombre} en BilleteraSegura (dinero ficticio). Operación ${operacion}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ text: texto });
-      } else {
-        await navigator.clipboard.writeText(texto);
-        setCopiado(true);
-      }
-    } catch {
-      // La persona cerro la ventana de compartir.
-    }
-  }
-
   function explicacion() {
     if (enEspera && recibido) return 'Todavía no es tuyo: quien lo envió puede deshacerlo. Espera a que llegue.';
     if (estado === 'RETENIDA') return 'Lo retuvimos porque se ve inusual. Si nadie lo aprueba en 24 horas, el dinero vuelve a tu cuenta.';
@@ -86,34 +65,22 @@ export default function Comprobante({ envio, alVolver }) {
   const texto = explicacion();
   return (
     <main className="pantalla alta">
-      <section className="exito">
-        <svg viewBox="0 0 342 220" fill="none" aria-hidden="true">
-          <ellipse cx="171" cy="112" rx="146" ry="46" transform="rotate(-14 171 112)" />
-          <ellipse cx="171" cy="112" rx="146" ry="46" transform="rotate(20 171 112)" />
-          <circle className="sombra" cx="177" cy="117" r="52" />
-          <circle className="frente" cx="170" cy="111" r="52" />
-          <path d={DIBUJOS[estado]} />
-        </svg>
-        <h1>{TITULOS[estado] ?? (recibido ? 'Dinero recibido' : 'Envío listo')}</h1>
+      <Portada dibujo={dibujo}>
+        <h1>{completada && recibido ? 'Dinero recibido' : titulo}</h1>
         <p>{soles(envio.monto)}</p>
-        {enEspera && <p className="cuenta">{faltan > 0 ? `Llega en ${reloj(faltan)}` : 'Está llegando…'}</p>}
-      </section>
+        {enEspera && <small>{faltan > 0 ? `Llega en ${reloj(faltan)}` : 'Está llegando…'}</small>}
+        {sePuedeCancelar && <QuienRevisa />}
+      </Portada>
 
       {texto && <p className="explica" role="status">{texto}</p>}
 
       <section className="recibo">
-        <div className="persona">
-          <span className="avatar claro" aria-hidden="true">{iniciales(envio.nombre)}</span>
-          <div>
-            <small>{recibido ? 'De' : 'Para'}</small>
-            <strong>{envio.nombre}</strong>
-          </div>
-        </div>
+        <Persona nombre={envio.nombre} detalle={recibido ? 'De' : 'Para'} inicial={iniciales(envio.nombre)} />
         <dl>
           {envio.celular && <div><dt>Celular</dt><dd>{celularConEspacios(envio.celular)}</dd></div>}
           {envio.concepto && <div><dt>Mensaje</dt><dd>{envio.concepto}</dd></div>}
           <div><dt>Fecha</dt><dd>{fecha(envio.creadaEn)}</dd></div>
-          <div><dt>Operación</dt><dd>{operacion}</dd></div>
+          <div><dt>Operación</dt><dd>{envio.id.slice(0, 8).toUpperCase()}</dd></div>
         </dl>
       </section>
 
@@ -131,9 +98,7 @@ export default function Comprobante({ envio, alVolver }) {
             Cancelar envío
           </button>
         )}
-        {completada && (
-          <button className="boton contorno" onClick={compartir}>{copiado ? 'Copiado' : 'Compartir'}</button>
-        )}
+        {completada && <button className="boton contorno" onClick={alCompartir}>Compartir</button>}
         {sePuedeDeshacer ? (
           <button className="boton principal" onClick={() => resolver('entregar')} disabled={cargando}>
             Enviar ya
@@ -144,4 +109,9 @@ export default function Comprobante({ envio, alVolver }) {
       </footer>
     </main>
   );
+}
+
+function QuienRevisa() {
+  const { panel } = usePanel();
+  return panel?.miGuardian?.aceptado ? <small>Lo revisa tu guardián</small> : null;
 }

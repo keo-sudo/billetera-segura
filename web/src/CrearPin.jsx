@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { comprobarContrasena, pedir } from './api.js';
 import { soles } from './formato.js';
+import { Cabecera, Dibujo, Flecha } from './Piezas.jsx';
 import { CampoPin } from './Pin.jsx';
 
 const MAXIMO_CENTIMOS = 500_00;
@@ -66,14 +67,15 @@ export default function CrearPin({ yaTiene, alVolver, alGuardar }) {
 
   return (
     <main className="pantalla alta">
-      <header className="cabecera">
-        <button className="redondo" onClick={alVolver} aria-label="Volver a tu perfil">←</button>
-      </header>
-      <h1 className="titular mediano">
-        {comprobada
-          ? <>Crea tus dos <span className="marcador">PIN</span></>
-          : <>Cambia tu <span className="marcador">PIN</span></>}
-      </h1>
+      <Cabecera alVolver={alVolver} etiqueta="Volver a tu perfil" />
+      <div className="con-dibujo">
+        <h1 className="titular">
+          {comprobada
+            ? <>Crea tus<br />dos <span className="marcador">PIN</span></>
+            : <>Cambia<br />tu <span className="marcador">PIN</span></>}
+        </h1>
+        <Dibujo nombre={comprobada ? 'crear-pin' : 'candado'} />
+      </div>
 
       <form className="envio" onSubmit={enviar}>
         {comprobada && (
@@ -108,8 +110,9 @@ export default function CrearPin({ yaTiene, alVolver, alGuardar }) {
 
         <footer className="pie">
           {error && <p className="error" role="alert">{error}</p>}
-          <button className="boton principal" disabled={cargando}>
+          <button className="boton principal con-flecha" disabled={cargando}>
             {cargando ? 'Un momento…' : comprobada ? 'Guardar' : 'Continuar'}
+            <Flecha />
           </button>
         </footer>
       </form>

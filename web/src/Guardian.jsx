@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { pedir } from './api.js';
 import { celularConEspacios } from './formato.js';
+import { Cabecera, Dibujo, Flecha } from './Piezas.jsx';
 
 /** Elegir a mi guardian o quitarlo. Las dos cosas piden la contrasena. */
 export default function Guardian({ actual, alVolver }) {
@@ -34,13 +35,12 @@ export default function Guardian({ actual, alVolver }) {
 
   return (
     <main className="pantalla alta">
-      <header className="cabecera">
-        <button className="redondo" onClick={alVolver} aria-label="Volver a tu perfil">←</button>
-      </header>
-      <h1 className="titular mediano">
-        {actual ? 'Quitar a tu ' : 'Elige a tu '}<span className="marcador">guardián</span>
+      <Cabecera alVolver={alVolver} etiqueta="Volver a tu perfil" />
+      <Dibujo nombre="guardian" clase="banda negra" />
+      <h1 className="titular">
+        {actual ? 'Quitar a tu' : 'Elige a tu'}<br /><span className="marcador">guardián</span>
       </h1>
-      <p>{explicacion()}</p>
+      <p className="texto-guia">{explicacion()}</p>
 
       <form className="envio" onSubmit={enviar}>
         {!actual && (
@@ -68,8 +68,9 @@ export default function Guardian({ actual, alVolver }) {
         </div>
         <footer className="pie">
           {error && <p className="error" role="alert">{error}</p>}
-          <button className="boton principal" disabled={cargando}>
+          <button className="boton principal con-flecha" disabled={cargando}>
             {cargando ? 'Un momento…' : actual ? 'Quitar' : 'Invitar'}
+            <Flecha />
           </button>
         </footer>
       </form>

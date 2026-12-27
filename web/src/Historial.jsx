@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { pedir } from './api.js';
 import Movimiento from './Movimiento.jsx';
+import { Dibujo } from './Piezas.jsx';
 
 const TAMANO = 20;
 
@@ -42,7 +43,10 @@ export default function Historial({ cuenta, ir }) {
 
   return (
     <main className="pantalla">
-      <h1 className="titular mediano">Tu <span className="marcador">historial</span></h1>
+      <section className="cartel negra">
+        <Dibujo nombre="historial" />
+        <h1 className="titular">Tu<br /><span className="marcador">historial</span></h1>
+      </section>
       {error && <p className="error" role="alert">{error}</p>}
       {!cargando && !error && lista.length === 0 && <p className="vacio">Todavía no tienes movimientos.</p>}
       <ul className="movimientos">

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { pedir } from './api.js';
 import { celularConEspacios, iniciales, soles } from './formato.js';
+import { Cabecera, Dibujo, Flecha } from './Piezas.jsx';
 import usePedir from './usePedir.js';
 
-const PASOS = ['¿A quién le envías?', '¿Cuánto envías?'];
 const MONTOS = [10, 20, 50, 100];
 const MAXIMO_CENTIMOS = 99_999_999;
 
@@ -110,23 +110,24 @@ export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviad
 
   return (
     <main className="pantalla alta">
-      <header className="pasos">
-        <button
-          className="redondo"
-          onClick={() => (paso === 0 ? alVolver() : setPaso(0))}
-          aria-label={paso === 0 ? 'Volver al inicio' : 'Volver al paso anterior'}
-        >
-          ←
-        </button>
-        <strong>Enviar dinero</strong>
-        <span>{paso + 1} de 2</span>
-      </header>
+      <Cabecera
+        alVolver={() => (paso === 0 ? alVolver() : setPaso(0))}
+        etiqueta={paso === 0 ? 'Volver al inicio' : 'Volver al paso anterior'}
+        titulo="Enviar dinero"
+        derecha={`${paso + 1} de 2`}
+      />
       <div className="avance" aria-hidden="true">
-        {PASOS.map((titulo, i) => <i key={titulo} className={i <= paso ? 'hecho' : ''} />)}
+        <i className="hecho" />
+        <i className={paso === 1 ? 'hecho' : ''} />
       </div>
+      {paso === 0 && <Dibujo nombre="enviar" clase="banda clara" />}
 
       <form className="envio" onSubmit={continuar}>
-        <h1 className="pregunta">{PASOS[paso]}</h1>
+        <h1 className="titular">
+          {paso === 0
+            ? <>¿A quién<br />le <span className="marcador">envías</span>?</>
+            : <>¿Cuánto<br /><span className="marcador">envías</span>?</>}
+        </h1>
 
         {paso === 0 && (
           <>
@@ -194,6 +195,7 @@ export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviad
             </div>
 
             <div className="cifra">
+              <Dibujo nombre="monto" />
               <label htmlFor="monto" className="oculto">Monto en soles</label>
               <Cifra centimos={centimos} alCambiar={(valor) => editar(setCentimos, valor)} />
               <p className={alcanza ? '' : 'mal'} role={alcanza ? undefined : 'alert'}>
@@ -231,7 +233,7 @@ export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviad
           {error && <p className="error" role="alert">{error}</p>}
           <button className="boton principal con-flecha" disabled={!sePuedeSeguir}>
             {paso === 0 ? 'Continuar' : cargando ? 'Enviando…' : centimos > 0 ? `Enviar ${soles(monto)}` : 'Enviar'}
-            <span aria-hidden="true">→</span>
+            <Flecha />
           </button>
         </footer>
       </form>

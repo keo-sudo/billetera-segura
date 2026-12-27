@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { pedir } from './api.js';
-import { celularConEspacios, fecha, iniciales } from './formato.js';
+import { celularConEspacios, fecha } from './formato.js';
+import { Dibujo } from './Piezas.jsx';
 import usePanel from './usePanel.js';
 import usePedir from './usePedir.js';
 
@@ -22,24 +23,19 @@ export default function Perfil({ alSalir, ir }) {
 
   return (
     <main className="pantalla">
-      <h1 className="titular mediano">Tu <span className="marcador">perfil</span></h1>
+      <section className="cartel verde">
+        <Dibujo nombre="perfil" />
+        <h1 className="titular">Tu<br /><span className="marcador">perfil</span></h1>
+        <strong>{yo?.nombre ?? 'Cargando…'}</strong>
+        <p>{yo?.celular ? celularConEspacios(yo.celular) : 'Sin celular registrado'}</p>
+        <p>{yo?.correo}</p>
+      </section>
       {error && <p className="error" role="alert">{error}</p>}
-      {!yo && !error && <p role="status">Cargando…</p>}
-      {yo && (
-        <section className="recibo">
-          <div className="persona">
-            <span className="avatar claro" aria-hidden="true">{iniciales(yo.nombre)}</span>
-            <div><strong>{yo.nombre}</strong></div>
-          </div>
-          <dl>
-            <div><dt>Celular</dt><dd>{yo.celular ? celularConEspacios(yo.celular) : 'Sin registrar'}</dd></div>
-            <div><dt>Correo</dt><dd>{yo.correo}</dd></div>
-          </dl>
-        </section>
-      )}
 
       {pin && (
         <Ajuste
+          oscuro
+          dibujo="candado"
           titulo="PIN de seguridad"
           detalle={pin.configurado ? 'Activado' : 'Protege tu app con un PIN'}
           boton={pin.configurado ? 'Cambiar' : 'Crear'}
@@ -54,8 +50,8 @@ export default function Perfil({ alSalir, ir }) {
         />
       )}
       {panel?.aQuienesCuido.length > 0 && (
-        <section className="recibo protegidos">
-          <h2>Personas que proteges</h2>
+        <section className="protegidos">
+          <h2><Dibujo nombre="protegidos" />Personas que proteges</h2>
           {panel.aQuienesCuido.map((persona) => (
             <Protegido key={persona.id} persona={persona} hacer={hacer} />
           ))}
@@ -124,9 +120,10 @@ function Protegido({ persona, hacer }) {
   );
 }
 
-function Ajuste({ titulo, detalle, boton, alTocar }) {
+function Ajuste({ titulo, detalle, boton, alTocar, dibujo = 'guardian-chico', oscuro }) {
   return (
-    <section className="recibo ajuste">
+    <section className={`ajuste tarjeta ${oscuro ? 'oscura' : ''}`}>
+      <Dibujo nombre={dibujo} />
       <div><strong>{titulo}</strong><small>{detalle}</small></div>
       <button className="borde" onClick={alTocar}>{boton}</button>
     </section>

@@ -1,9 +1,16 @@
 import { useState } from 'react';
 import Avisos from './Avisos.jsx';
-import { soles } from './formato.js';
-import Icono from './Icono.jsx';
+import { iniciales, soles } from './formato.js';
 import Movimiento from './Movimiento.jsx';
+import { Dibujo, Flecha } from './Piezas.jsx';
 import usePedir from './usePedir.js';
+
+const SERVICIOS = [
+  { vista: 'enviar', titulo: ['Enviar', 'dinero'], detalle: 'Con un minuto para deshacer' },
+  { vista: 'recibir', titulo: ['Recibir', 'con QR'], detalle: 'Muestra tu código y cobra', oscura: true },
+  { vista: 'verificar', titulo: ['Verificar', 'un pago'], detalle: 'Que no te engañen con capturas', oscura: true },
+  { vista: 'contactos', titulo: ['Tus', 'contactos'], detalle: 'Envíales con un toque' },
+];
 
 export default function Inicio({ cuenta, ir }) {
   const [visible, setVisible] = useState(true);
@@ -11,16 +18,17 @@ export default function Inicio({ cuenta, ir }) {
 
   return (
     <main className="pantalla">
-      <header className="cabecera">
+      <header className="saludo">
         <div>
           <p>Hola de nuevo,</p>
           <h1>{cuenta.titular}</h1>
         </div>
+        <span className="avatar claro" aria-hidden="true">{iniciales(cuenta.titular)}</span>
       </header>
       <Avisos ir={ir} />
 
       <section className="saldo" aria-label="Saldo">
-        <Orbitas />
+        <Dibujo nombre="saldo" />
         <div className="saldo-fila">
           <span>Saldo disponible</span>
           <button className="ojo" onClick={() => setVisible(!visible)}>{visible ? 'Ocultar' : 'Mostrar'}</button>
@@ -29,25 +37,18 @@ export default function Inicio({ cuenta, ir }) {
         <span className="etiqueta">Dinero ficticio</span>
       </section>
 
-      <section className="tarjetas" aria-label="Operaciones">
-        <button className="tarjeta verde" onClick={() => ir('enviar')}>
-          Enviar<br />dinero
-          <span className="circulo"><Icono nombre="enviar" tamano={18} /></span>
-        </button>
-        <button className="tarjeta" onClick={() => ir('recibir')}>
-          Recibir<br />con QR
-          <span className="circulo"><Icono nombre="qr" tamano={18} /></span>
-        </button>
-        <button className="tarjeta chica" onClick={() => ir('contactos')}>
-          <Icono nombre="contactos" tamano={22} />Contactos
-        </button>
-        <button className="tarjeta chica" onClick={() => ir('historial')}>
-          <Icono nombre="recibos" tamano={22} />Recibos
-        </button>
+      <div className="encabezado">
+        <h2 className="marcador">Servicios</h2>
+        <p>Todo lo que necesitas,<br />sin salir de la app</p>
+      </div>
+      <section className="servicios">
+        {SERVICIOS.map((servicio) => (
+          <Servicio key={servicio.vista} {...servicio} alTocar={() => ir(servicio.vista)} />
+        ))}
       </section>
 
       <section>
-        <h2 className="marcador subtitulo">Movimientos</h2>
+        <div className="encabezado"><h2 className="marcador suave">Movimientos</h2></div>
         {error && <p className="error" role="alert">{error}</p>}
         {movimientos?.length === 0 && <p className="vacio">Aquí aparecerán tus envíos y lo que recibas.</p>}
         <ul className="movimientos">
@@ -60,14 +61,13 @@ export default function Inicio({ cuenta, ir }) {
   );
 }
 
-function Orbitas() {
+function Servicio({ vista, titulo, detalle, oscura, alTocar }) {
   return (
-    <svg className="orbitas" viewBox="0 0 210 190" fill="none" aria-hidden="true">
-      <ellipse cx="112" cy="95" rx="92" ry="36" transform="rotate(-24 112 95)" />
-      <ellipse cx="112" cy="95" rx="92" ry="36" transform="rotate(32 112 95)" />
-      <circle className="sombra" cx="112" cy="95" r="34" />
-      <circle className="frente" cx="107" cy="91" r="34" />
-      <text x="107" y="100" textAnchor="middle">S/</text>
-    </svg>
+    <button className={`servicio ${oscura ? 'oscura' : ''}`} onClick={alTocar}>
+      <Dibujo nombre={`servicio-${vista}`} />
+      <strong>{titulo.map((linea) => <span key={linea}>{linea} </span>)}</strong>
+      <small>{detalle}</small>
+      <Flecha />
+    </button>
   );
 }

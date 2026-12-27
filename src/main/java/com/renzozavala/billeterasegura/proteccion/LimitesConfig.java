@@ -26,6 +26,8 @@ public class LimitesConfig implements WebMvcConfigurer {
                 .addPathPatterns("/api/auth/registro");
         registro.addInterceptor(limite("celular", HttpServletRequest::getRemoteUser, 30, Duration.ofMinutes(10)))
                 .addPathPatterns("/api/cuentas/por-celular/**");
+        registro.addInterceptor(limite("verificar", HttpServletRequest::getRemoteUser, 30, Duration.ofMinutes(1)))
+                .addPathPatterns("/api/comprobantes/verificar");
     }
 
     /** Se ejecuta antes de la ruta. "quien" indica a quien se le cuenta: una IP o un usuario. */

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { abrirConPin, pedir } from './api.js';
 import Icono from './Icono.jsx';
+import { Cabecera, Dibujo, Flecha } from './Piezas.jsx';
 
 const LARGO = 6;
 const NUMEROS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -52,8 +53,8 @@ function Teclado({ alAbrir, alRecuperar }) {
 
   return (
     <main className="pantalla alta pin">
-      <p className="marca"><span className="moneda" aria-hidden="true">S/</span> BilleteraSegura</p>
-      <h1 className="titular mediano">Ingresa tu <span className="marcador">PIN</span></h1>
+      <Dibujo nombre="pin" clase="ilustracion" />
+      <h1 className="titular mediano">Ingresa <span className="marcador">tu PIN</span></h1>
 
       <div className="puntos" role="status" aria-label={`${pin.length} de ${LARGO} números`}>
         {Array.from({ length: LARGO }, (_, i) => <i key={i} className={i < pin.length ? 'lleno' : ''} />)}
@@ -95,7 +96,8 @@ function Recuperar({ alAbrir, alVolver }) {
 
   return (
     <main className="pantalla alta">
-      <h1 className="titular mediano">Recupera tu <span className="marcador">acceso</span></h1>
+      <Cabecera alVolver={alVolver} etiqueta="Volver" />
+      <h1 className="titular">Recupera<br />tu <span className="marcador">acceso</span></h1>
       <form className="envio" onSubmit={enviar}>
         <div className="campo">
           <label htmlFor="contrasena">Tu contraseña</label>
@@ -104,8 +106,9 @@ function Recuperar({ alAbrir, alVolver }) {
         <CampoPin id="pin" etiqueta="Tu PIN" valor={pin} alCambiar={setPin} />
         <footer className="pie">
           {error && <p className="error" role="alert">{error}</p>}
-          <button className="boton principal" disabled={cargando}>{cargando ? 'Un momento…' : 'Continuar'}</button>
-          <button type="button" className="enlace" onClick={alVolver}>Volver</button>
+          <button className="boton principal con-flecha" disabled={cargando}>
+            {cargando ? 'Un momento…' : 'Continuar'}<Flecha />
+          </button>
         </footer>
       </form>
     </main>
