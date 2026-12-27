@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { obtenerCuenta } from './api.js';
+import Capturas from './Capturas.jsx';
 import Compartir from './Compartir.jsx';
 import Comprobante from './Comprobante.jsx';
 import Contactos from './Contactos.jsx';
@@ -11,6 +12,7 @@ import Icono from './Icono.jsx';
 import Inicio from './Inicio.jsx';
 import Perfil from './Perfil.jsx';
 import Recibir from './Recibir.jsx';
+import { Retos } from './Retos.jsx';
 import Revisar from './Revisar.jsx';
 import Verificar from './Verificar.jsx';
 
@@ -26,8 +28,8 @@ function vistaInicial() {
   return /^9\d{8}$/.test(celular) ? { nombre: 'enviar', celular } : { nombre: 'inicio' };
 }
 
-export default function Billetera({ alSalir, alCrearPin }) {
-  const [vista, setVista] = useState(vistaInicial);
+export default function Billetera({ inicial, alSalir, alCrearPin, alBloquear }) {
+  const [vista, setVista] = useState(() => inicial ?? vistaInicial());
   const [cuenta, setCuenta] = useState(null);
   const [error, setError] = useState('');
 
@@ -97,6 +99,10 @@ export default function Billetera({ alSalir, alCrearPin }) {
             alVolver={() => ir('comprobante', { envio: { ...vista.envio, estado: 'COMPLETADA' }, desde: vista.desde })}
           />
         );
+      case 'retos':
+        return <Retos ir={ir} alBloquear={alBloquear} />;
+      case 'capturas':
+        return <Capturas alVolver={() => ir('retos')} />;
       case 'verificar':
         return <Verificar alVolver={volver} />;
       case 'historial':

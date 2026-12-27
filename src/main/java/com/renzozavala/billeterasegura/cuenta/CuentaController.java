@@ -1,5 +1,6 @@
 package com.renzozavala.billeterasegura.cuenta;
 
+import com.renzozavala.billeterasegura.demo.GruposDemo;
 import com.renzozavala.billeterasegura.pin.ModoEmergencia;
 import com.renzozavala.billeterasegura.usuario.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,11 +29,14 @@ public class CuentaController {
     private final CuentaService servicio;
     private final AuthService usuarios;
     private final ModoEmergencia emergencia;
+    private final GruposDemo grupos;
 
-    public CuentaController(CuentaService servicio, AuthService usuarios, ModoEmergencia emergencia) {
+    public CuentaController(
+            CuentaService servicio, AuthService usuarios, ModoEmergencia emergencia, GruposDemo grupos) {
         this.servicio = servicio;
         this.usuarios = usuarios;
         this.emergencia = emergencia;
+        this.grupos = grupos;
     }
 
     @PostMapping
@@ -53,8 +57,13 @@ public class CuentaController {
 
     @GetMapping("/por-celular/{celular}")
     @Operation(summary = "Ver a quién le voy a enviar")
-    public DestinatarioResponse porCelular(@PathVariable @Pattern(regexp = "9[0-9]{8}") String celular) {
-        return DestinatarioResponse.de(servicio.buscarPorCelular(celular));
+    public DestinatarioResponse porCelular(
+            @PathVariable @Pattern(regexp = "9[0-9]{8}") String celular, @AuthenticationPrincipal Jwt token) {
+        Cuenta cuenta = servicio.buscarPorCelular(celular);
+        if (!grupos.sePuedenVer(UUID.fromString(token.getSubject()), cuenta.getUsuarioId())) {
+            throw CuentaService.celularSinCuenta();
+        }
+        return DestinatarioResponse.de(cuenta);
     }
 
     @GetMapping("/{id}")

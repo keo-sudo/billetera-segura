@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { pedir } from './api.js';
+import { useDemo } from './Demo.jsx';
 import { fecha, iniciales, soles } from './formato.js';
 import { Cabecera, Dibujo } from './Piezas.jsx';
 
 /** El guardian decide sobre un envio retenido. Ve los motivos, pero nunca el saldo de la persona. */
 export default function Revisar({ envio, alVolver }) {
+  const { marcar } = useDemo();
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
 
@@ -13,6 +15,7 @@ export default function Revisar({ envio, alVolver }) {
     setError('');
     try {
       await pedir(`/guardian/envios/${envio.id}/${accion}`, { metodo: 'POST' });
+      marcar('estafa', accion === 'rechazar' ? 'bien' : 'mal');
       alVolver();
     } catch (e) {
       setError(e.message);

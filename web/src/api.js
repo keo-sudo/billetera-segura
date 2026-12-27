@@ -60,6 +60,12 @@ export async function entrar(correo, contrasena) {
   return datos.pidePin;
 }
 
+/** Crea cuentas ficticias solo para este visitante y entra. */
+export async function entrarALaDemo() {
+  const datos = await pedir('/demo', { metodo: 'POST', conSesion: false });
+  guardarToken(datos.token);
+}
+
 export async function abrirConPin(pin) {
   const datos = await pedir('/pin/entrar', { metodo: 'POST', cuerpo: { pin } });
   guardarToken(datos.token);

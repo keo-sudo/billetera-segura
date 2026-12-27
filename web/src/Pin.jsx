@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { abrirConPin, pedir } from './api.js';
+import { useDemo } from './Demo.jsx';
 import Icono from './Icono.jsx';
 import { Cabecera, Dibujo, Flecha } from './Piezas.jsx';
 
@@ -15,6 +16,7 @@ export default function Pin({ alAbrir }) {
 }
 
 function Teclado({ alAbrir, alRecuperar }) {
+  const { datos: demo, marcar } = useDemo();
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -29,6 +31,7 @@ function Teclado({ alAbrir, alRecuperar }) {
     setCargando(true);
     try {
       await abrirConPin(nuevo);
+      if (nuevo === demo?.pinEmergencia) marcar('ladron');
       alAbrir();
     } catch (e) {
       setPin('');
@@ -61,6 +64,12 @@ function Teclado({ alAbrir, alRecuperar }) {
       </div>
       <p className="error" role="alert">{error}</p>
 
+      {demo && (
+        <p className="ayuda-demo">
+          <span>Normal <strong>{demo.pin}</strong></span>
+          <span className="fuerte">Emergencia <strong>{demo.pinEmergencia}</strong></span>
+        </p>
+      )}
       <div className="teclado">
         {NUMEROS.map((numero) => (
           <button key={numero} type="button" onClick={() => agregar(numero)}>{numero}</button>
@@ -75,6 +84,7 @@ function Teclado({ alAbrir, alRecuperar }) {
 }
 
 function Recuperar({ alAbrir, alVolver }) {
+  const { datos: demo } = useDemo();
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -104,6 +114,12 @@ function Recuperar({ alAbrir, alVolver }) {
           <input id="contrasena" name="contrasena" type="password" autoComplete="current-password" maxLength={72} required />
         </div>
         <CampoPin id="pin" etiqueta="Tu PIN" valor={pin} alCambiar={setPin} />
+        {demo && (
+          <p className="ayuda-demo">
+            <span>Contraseña <strong>{demo.contrasena}</strong></span>
+            <span>PIN <strong>{demo.pin}</strong></span>
+          </p>
+        )}
         <footer className="pie">
           {error && <p className="error" role="alert">{error}</p>}
           <button className="boton principal con-flecha" disabled={cargando}>

@@ -3,6 +3,7 @@ import Avisos from './Avisos.jsx';
 import { iniciales, soles } from './formato.js';
 import Movimiento from './Movimiento.jsx';
 import { Dibujo, Flecha } from './Piezas.jsx';
+import { AccesoRetos } from './Retos.jsx';
 import usePedir from './usePedir.js';
 
 const SERVICIOS = [
@@ -25,6 +26,7 @@ export default function Inicio({ cuenta, ir }) {
         </div>
         <span className="avatar claro" aria-hidden="true">{iniciales(cuenta.titular)}</span>
       </header>
+      <AccesoRetos ir={ir} />
       <Avisos ir={ir} />
 
       <section className="saldo" aria-label="Saldo">

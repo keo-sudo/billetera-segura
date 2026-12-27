@@ -5,6 +5,8 @@ import com.renzozavala.billeterasegura.antifraude.EvaluadorRiesgo.Envio;
 import com.renzozavala.billeterasegura.antifraude.EvaluadorRiesgo.Resultado;
 import com.renzozavala.billeterasegura.cuenta.Cuenta;
 import com.renzozavala.billeterasegura.cuenta.CuentaService;
+import com.renzozavala.billeterasegura.demo.GruposDemo;
+import com.renzozavala.billeterasegura.error.CuentaNoEncontradaException;
 import com.renzozavala.billeterasegura.error.MismaCuentaException;
 import com.renzozavala.billeterasegura.error.SaldoInsuficienteException;
 import com.renzozavala.billeterasegura.guardian.GuardianService;
@@ -33,6 +35,7 @@ public class TransferenciaService {
     private final EsperaService espera;
     private final ModoEmergencia emergencia;
     private final GuardianService guardianes;
+    private final GruposDemo grupos;
 
     public TransferenciaService(
             CuentaService cuentas,
@@ -41,7 +44,8 @@ public class TransferenciaService {
             Antifraude antifraude,
             EsperaService espera,
             ModoEmergencia emergencia,
-            GuardianService guardianes) {
+            GuardianService guardianes,
+            GruposDemo grupos) {
         this.cuentas = cuentas;
         this.transferencias = transferencias;
         this.asientos = asientos;
@@ -49,6 +53,7 @@ public class TransferenciaService {
         this.espera = espera;
         this.emergencia = emergencia;
         this.guardianes = guardianes;
+        this.grupos = grupos;
     }
 
     /** Todo ocurre en una transaccion: si un paso falla, no se guarda ninguno. */
@@ -66,6 +71,10 @@ public class TransferenciaService {
         Cuenta segunda = cuentas.buscarParaMover(origenPrimero ? destinoId : origenId);
         Cuenta origen = origenPrimero ? primera : segunda;
         Cuenta destino = origenPrimero ? segunda : primera;
+
+        if (!grupos.sePuedenVer(origen.getUsuarioId(), destino.getUsuarioId())) {
+            throw new CuentaNoEncontradaException(destinoId);
+        }
 
         // Se revisa despues del bloqueo: si llegan dos iguales a la vez, el segundo ya ve al primero.
         Optional<Transferencia> anterior = transferencias.findByOrigenIdAndClaveEnvio(origenId, claveEnvio);

@@ -35,10 +35,10 @@ public class SeguridadConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rutas -> rutas
-                        .requestMatchers("/api/auth/registro", "/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/registro", "/api/auth/login", "/api/demo").permitAll()
                         .requestMatchers("/api-docs", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
-                        .requestMatchers("/api/auth/yo", "/api/pin/**").authenticated()
+                        .requestMatchers("/api/auth/yo", "/api/pin/**", "/api/demo/mia").authenticated()
                         // Todo lo demas pide token y PIN, incluso las rutas que agreguemos despues.
                         .anyRequest().access((sesion, pedido) -> new AuthorizationDecision(conPin(sesion.get()))))
                 .oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()))

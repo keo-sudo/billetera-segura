@@ -63,6 +63,14 @@ public class PinService {
         limites.olvidar(clave);
     }
 
+    /** Para la demo, con los PIN ya cifrados. */
+    @Transactional
+    public void asignar(UUID usuarioId, String pinHash, String emergenciaHash, BigDecimal senuelo) {
+        PinDeSeguridad nuevo = new PinDeSeguridad(usuarioId);
+        nuevo.cambiar(pinHash, emergenciaHash, senuelo);
+        pines.saveAndFlush(nuevo);
+    }
+
     /** Los dos PIN abren la app con la misma respuesta. Solo aqui se sabe cual se uso. */
     @Transactional
     public String entrar(UUID usuarioId, String pin) {

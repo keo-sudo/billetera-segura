@@ -86,7 +86,7 @@ export default function Verificar({ alVolver }) {
   );
 }
 
-function Resultado({ datos, alVolver, alRepetir }) {
+export function Resultado({ datos, alVolver, alRepetir, otro = 'Verificar otro' }) {
   const { resultado, monto, de, para, verificadoAntes } = datos;
   return (
     <main className="pantalla alta">
@@ -130,7 +130,7 @@ function Resultado({ datos, alVolver, alRepetir }) {
         </section>
       )}
       <footer className="pie dos">
-        <button className="boton contorno" onClick={alRepetir}>Verificar otro</button>
+        <button className="boton contorno" onClick={alRepetir}>{otro}</button>
         <button className="boton oscuro" onClick={alVolver}>Listo</button>
       </footer>
     </main>

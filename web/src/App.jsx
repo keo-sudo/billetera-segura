@@ -1,43 +1,65 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { haySesion, pedir, salir } from './api.js';
 import Billetera from './Billetera.jsx';
+import { useDemo } from './Demo.jsx';
+import Encendiendo from './Encendiendo.jsx';
 import Entrar from './Entrar.jsx';
 import Pin from './Pin.jsx';
 
 const SIN_USO_MAXIMO = 2 * 60 * 1000;
+const REINTENTAR_CADA = 3000;
 
 export default function App() {
   // cargando, entrar, pin o dentro
-  const [pantalla, setPantalla] = useState(haySesion() ? 'cargando' : 'entrar');
+  const [pantalla, setPantalla] = useState('cargando');
+  const [registroAbierto, setRegistroAbierto] = useState(true);
   const [tienePin, setTienePin] = useState(false);
+  const [vista, setVista] = useState();
   const [aviso, setAviso] = useState('');
-  const [error, setError] = useState('');
+  const { terminar } = useDemo();
 
   useEffect(() => {
     const alVencer = () => {
       setAviso('Tu sesión terminó. Entra otra vez');
+      terminar();
       setPantalla('entrar');
     };
     window.addEventListener('sesion-vencida', alVencer);
     return () => window.removeEventListener('sesion-vencida', alVencer);
-  }, []);
+  }, [terminar]);
 
-  function abrir(pidePin) {
+  const abrir = useCallback((pidePin) => {
     setAviso('');
+    setVista(undefined);
     setTienePin(pidePin);
     setPantalla(pidePin ? 'pin' : 'dentro');
-  }
-
-  // Al recargar la pagina con la sesion abierta, vuelve a pedir el PIN.
-  useEffect(() => {
-    if (!haySesion()) return;
-    pedir('/pin').then(
-      ({ configurado }) => abrir(configurado),
-      (e) => {
-        if (e.estado !== 401) setError(e.message);
-      },
-    );
   }, []);
+
+  // Espera a que el servidor responda. Si habia una sesion abierta, vuelve a pedir el PIN.
+  useEffect(() => {
+    let vigente = true;
+    let espera;
+    async function conectar() {
+      let encendido = false;
+      try {
+        const estado = await pedir('/demo', { conSesion: false });
+        encendido = true;
+        const pin = haySesion() ? await pedir('/pin') : null;
+        if (!vigente) return;
+        setRegistroAbierto(estado.registroAbierto);
+        if (pin) abrir(pin.configurado);
+        else setPantalla('entrar');
+      } catch (e) {
+        // Si el servidor ya responde, un 401 es que la sesion vencio: la entrada se muestra sola.
+        if (vigente && !(encendido && e.estado === 401)) espera = setTimeout(conectar, REINTENTAR_CADA);
+      }
+    }
+    conectar();
+    return () => {
+      vigente = false;
+      clearTimeout(espera);
+    };
+  }, [abrir]);
 
   // Se bloquea sola tras 2 minutos sin uso.
   useEffect(() => {
@@ -62,29 +84,36 @@ export default function App() {
     };
   }, [tienePin, pantalla]);
 
+  // La demo entra directo a los retos, aunque su cuenta ya tenga PIN.
+  function abrirDemo() {
+    setAviso('');
+    setVista({ nombre: 'retos' });
+    setTienePin(true);
+    setPantalla('dentro');
+  }
+
   function alSalir() {
     salir();
+    terminar();
     setTienePin(false);
     setPantalla('entrar');
   }
 
+  function bloquear() {
+    setVista(undefined);
+    setPantalla('pin');
+  }
+
   return (
     <div className="telefono">
-      {pantalla === 'cargando' && (
-        <main className="pantalla">
-          {error
-            ? (
-              <>
-                <p className="error" role="alert">{error}</p>
-                <button className="boton principal" onClick={() => window.location.reload()}>Reintentar</button>
-              </>
-            )
-            : <p role="status">Abriendo…</p>}
-        </main>
+      {pantalla === 'cargando' && <Encendiendo />}
+      {pantalla === 'entrar' && (
+        <Entrar aviso={aviso} registroAbierto={registroAbierto} alEntrar={abrir} alEntrarDemo={abrirDemo} />
       )}
-      {pantalla === 'entrar' && <Entrar aviso={aviso} alEntrar={abrir} />}
       {pantalla === 'pin' && <Pin alAbrir={() => setPantalla('dentro')} />}
-      {pantalla === 'dentro' && <Billetera alSalir={alSalir} alCrearPin={() => setTienePin(true)} />}
+      {pantalla === 'dentro' && (
+        <Billetera inicial={vista} alSalir={alSalir} alCrearPin={() => setTienePin(true)} alBloquear={bloquear} />
+      )}
     </div>
   );
 }

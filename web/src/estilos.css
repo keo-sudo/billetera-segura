@@ -344,6 +344,57 @@ label.boton:focus-within { outline: 3px solid var(--verde-sombra); outline-offse
 .motivos ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 .motivos li::marker { color: var(--verde-oscuro); }
 
+/* Modo demo */
+.llevas { margin: 14px 0 10px; color: #d6dad1; }
+.avance.cuatro { grid-template-columns: repeat(4, 1fr); }
+.cuatro i { background: #4a5143; }
+.cuatro .hecho { background: var(--verde); }
+.servicio.alto { height: 206px; }
+.listo {
+  position: absolute; right: 10px; top: 10px; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--verde); color: var(--tinta); font-weight: 800; display: grid; place-items: center;
+}
+.pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: flex; flex-direction: column; gap: 12px; }
+.pasos li { counter-increment: paso; display: flex; gap: 12px; font-size: 15px; line-height: 1.4; }
+.pasos li::before {
+  content: counter(paso); flex: none; width: 30px; height: 30px; margin-top: -4px; border-radius: 50%;
+  background: var(--tinta); color: var(--verde); font-size: 14px; font-weight: 700; display: grid; place-items: center;
+}
+.claves { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.claves div { padding: 12px 14px; border-radius: 20px; background: var(--verde-suave); }
+.claves small { display: block; font-size: 13px; }
+.claves strong { font-size: 22px; letter-spacing: 0.06em; }
+.claves .fuerte, .ayuda-demo .fuerte { background: var(--verde); }
+.ayuda-demo { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 13px; }
+.ayuda-demo span { padding: 8px 12px; border-radius: 12px; background: var(--verde-suave); }
+.pin .ayuda-demo { margin-top: auto; }
+.pin .ayuda-demo + .teclado { margin-top: 0; }
+.acceso.retos { min-height: 76px; }
+.acceso.retos img { width: 48px; }
+.capturas { padding: 8px 2px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.capturas button {
+  padding: 14px 8px 12px; border: 0; border-radius: 22px; background: var(--tinta); color: #fff;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; transform: rotate(-3deg);
+}
+.capturas button:last-child { transform: rotate(3deg); }
+.capturas img { width: 44px; }
+.capturas strong { font-size: 23px; letter-spacing: -0.03em; }
+.capturas small { font-size: 12px; line-height: 1.4; color: #d6dad1; }
+.capturas span { margin-top: 6px; padding: 9px; border-radius: 14px; background: #fff; line-height: 0; }
+.pista {
+  padding: 10px 14px; border-radius: 24px; background: var(--verde-suave); font-size: 14px; line-height: 1.4;
+  display: flex; align-items: center; gap: 12px;
+}
+.encendiendo {
+  min-height: 100dvh; padding: 32px 24px; background: var(--tinta); color: #fff; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+}
+.encendiendo .marcador { color: var(--tinta); }
+.encendiendo p { font-size: 16px; line-height: 1.45; color: #d6dad1; }
+.encendiendo div { width: 220px; height: 8px; overflow: hidden; border-radius: 4px; background: #343a2f; }
+.encendiendo i { display: block; height: 100%; border-radius: 4px; background: var(--verde); animation: encender 60s ease-out both; }
+@keyframes encender { from { width: 4%; } to { width: 95%; } }
+
 /* Celulares muy angostos */
 @media (max-width: 359px) {
   .saldo > img { width: 150px; top: 24px; }

@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { entrar, pedir } from './api.js';
+import { entrar, entrarALaDemo, pedir } from './api.js';
+import { useDemo } from './Demo.jsx';
 import { Dibujo, Flecha } from './Piezas.jsx';
 
-export default function Entrar({ aviso, alEntrar }) {
+export default function Entrar({ aviso, registroAbierto, alEntrar, alEntrarDemo }) {
+  const { empezar } = useDemo();
   const [esRegistro, setEsRegistro] = useState(false);
   const [error, setError] = useState('');
   const [campos, setCampos] = useState({});
@@ -25,6 +27,40 @@ export default function Entrar({ aviso, alEntrar }) {
       setError(e.estado === 401 ? 'Correo o contraseña incorrectos' : e.message);
       setCargando(false);
     }
+  }
+
+  async function probar() {
+    setError('');
+    setCargando(true);
+    try {
+      await entrarALaDemo();
+      empezar();
+      alEntrarDemo();
+    } catch (e) {
+      setError(e.message);
+      setCargando(false);
+    }
+  }
+
+  // La version publica no crea cuentas: asi no guarda datos reales de nadie.
+  if (!registroAbierto) {
+    return (
+      <main className="pantalla alta entrar">
+        <p className="marca"><Dibujo nombre="marca" />BilleteraSegura</p>
+        <Dibujo nombre="demo" clase="ilustracion" />
+        <h1 className="titular">Pensada para<br />cuando algo<br /><span className="marcador">sale mal</span></h1>
+        <p className="texto-guia">
+          Deshaz un envío, protégete de un robo y descubre pagos falsos. Todo con dinero ficticio.
+        </p>
+        <footer className="pie">
+          {(error || aviso) && <p className="error" role="alert">{error || aviso}</p>}
+          <button className="boton principal con-flecha" onClick={probar} disabled={cargando}>
+            {cargando ? 'Preparando tus cuentas…' : 'Probar sin registrarme'}<Flecha />
+          </button>
+          <p className="nota">Proyecto de Renzo Zavala Trejo. No pide tus datos.</p>
+        </footer>
+      </main>
+    );
   }
 
   function cambiarModo() {
@@ -71,6 +107,11 @@ export default function Entrar({ aviso, alEntrar }) {
         </button>
       </form>
 
+      {!esRegistro && (
+        <button type="button" className="boton contorno" onClick={probar} disabled={cargando}>
+          Probar sin registrarme
+        </button>
+      )}
       <button type="button" className="enlace" onClick={cambiarModo}>
         {esRegistro ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'}
       </button>

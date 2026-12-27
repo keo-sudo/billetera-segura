@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -66,15 +68,21 @@ public class AuthController {
     }
 
     private final AuthService servicio;
+    private final boolean registroAbierto;
 
-    public AuthController(AuthService servicio) {
+    public AuthController(AuthService servicio, @Value("${app.registro.abierto}") boolean registroAbierto) {
         this.servicio = servicio;
+        this.registroAbierto = registroAbierto;
     }
 
     @PostMapping("/registro")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Registrarse")
     public UsuarioResponse registrar(@Valid @RequestBody RegistroRequest datos) {
+        // La version publica solo tiene demo: asi no guarda datos reales de nadie.
+        if (!registroAbierto) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Aquí solo puedes usar la demo");
+        }
         return UsuarioResponse.de(
                 servicio.registrar(datos.nombre(), datos.correo(), datos.celular(), datos.contrasena()));
     }

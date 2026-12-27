@@ -46,7 +46,7 @@ class DestinatarioTest {
 
     @Test
     void muestraElNombrePeroNoElSaldo() throws Exception {
-        mvc.perform(get(RUTA, celular).with(jwt()))
+        mvc.perform(get(RUTA, celular).with(jwt().jwt(token -> token.subject(UUID.randomUUID().toString()))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Ana Quispe"))
                 .andExpect(jsonPath("$.cuentaId").value(cuentaAna.toString()))
@@ -55,12 +55,12 @@ class DestinatarioTest {
 
     @Test
     void avisaSiNadieTieneEseCelular() throws Exception {
-        mvc.perform(get(RUTA, "999999999").with(jwt())).andExpect(status().isNotFound());
+        mvc.perform(get(RUTA, "999999999").with(jwt().jwt(token -> token.subject(UUID.randomUUID().toString())))).andExpect(status().isNotFound());
     }
 
     @Test
     void rechazaUnCelularMalEscrito() throws Exception {
-        mvc.perform(get(RUTA, "12345").with(jwt())).andExpect(status().isBadRequest());
+        mvc.perform(get(RUTA, "12345").with(jwt().jwt(token -> token.subject(UUID.randomUUID().toString())))).andExpect(status().isBadRequest());
     }
 
     @Test

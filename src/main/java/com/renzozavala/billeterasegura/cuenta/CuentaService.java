@@ -58,8 +58,7 @@ public class CuentaService {
     @Transactional(readOnly = true)
     public Cuenta buscarPorCelular(String celular) {
         return cuentas.buscarPorCelular(celular)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "No hay ninguna cuenta con ese celular"));
+                .orElseThrow(CuentaService::celularSinCuenta);
     }
 
     /** Si la cuenta es de otro responde igual que si no existiera, para no dar pistas. */
@@ -80,6 +79,10 @@ public class CuentaService {
         Cuenta cuenta = cuentas.saveAndFlush(nueva);
         asientos.save(Asiento.saldoInicial(cuenta.getId(), SALDO_INICIAL));
         return cuenta;
+    }
+
+    static ResponseStatusException celularSinCuenta() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "No hay ninguna cuenta con ese celular");
     }
 
     private static ResponseStatusException cuentaRepetida() {

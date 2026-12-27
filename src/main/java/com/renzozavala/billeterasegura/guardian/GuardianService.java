@@ -1,5 +1,6 @@
 package com.renzozavala.billeterasegura.guardian;
 
+import com.renzozavala.billeterasegura.demo.GruposDemo;
 import com.renzozavala.billeterasegura.pin.ModoEmergencia;
 import com.renzozavala.billeterasegura.pin.PinDeSeguridad;
 import com.renzozavala.billeterasegura.proteccion.LimiteDeIntentos;
@@ -33,6 +34,7 @@ public class GuardianService {
     private final AuthService cuentas;
     private final ModoEmergencia emergencia;
     private final LimiteDeIntentos limites;
+    private final GruposDemo grupos;
     private final Duration tiempoParaQuitar;
 
     public GuardianService(
@@ -41,12 +43,14 @@ public class GuardianService {
             AuthService cuentas,
             ModoEmergencia emergencia,
             LimiteDeIntentos limites,
+            GruposDemo grupos,
             @Value("${app.guardian.tiempo-para-quitar}") Duration tiempoParaQuitar) {
         this.guardianes = guardianes;
         this.usuarios = usuarios;
         this.cuentas = cuentas;
         this.emergencia = emergencia;
         this.limites = limites;
+        this.grupos = grupos;
         this.tiempoParaQuitar = tiempoParaQuitar;
     }
 
@@ -94,6 +98,7 @@ public class GuardianService {
         comprobarContrasena(usuarioId, contrasena);
         UUID guardianId = usuarios.findByCelular(celular)
                 .map(Usuario::getId)
+                .filter(id -> grupos.sePuedenVer(usuarioId, id))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "No hay ninguna cuenta con ese celular"));
         if (guardianId.equals(usuarioId)) {
@@ -112,6 +117,15 @@ public class GuardianService {
             // Dos invitaciones a la vez: la base solo acepta una.
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya enviaste una invitación");
         }
+    }
+
+    /** Para la demo: queda aceptado de una vez. */
+    @Transactional
+    public void asignar(UUID protegidoId, UUID guardianId) {
+        Guardian guardian = new Guardian(protegidoId);
+        guardian.invitar(guardianId);
+        guardian.aceptar();
+        guardianes.saveAndFlush(guardian);
     }
 
     @Transactional

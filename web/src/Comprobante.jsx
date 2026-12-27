@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { pedir } from './api.js';
+import { useDemo } from './Demo.jsx';
 import { celularConEspacios, fecha, iniciales, soles } from './formato.js';
 import { Persona, Portada } from './Piezas.jsx';
 import usePanel from './usePanel.js';
@@ -20,6 +21,7 @@ const reloj = (segundos) => `${Math.floor(segundos / 60)}:${String(segundos % 60
 
 export default function Comprobante({ envio, alVolver, alCompartir }) {
   const { recibido } = envio;
+  const { marcar } = useDemo();
   const [estado, setEstado] = useState(envio.estado);
   const [faltan, setFaltan] = useState(() => segundosHasta(envio.llegaEn));
   const [cargando, setCargando] = useState(false);
@@ -48,6 +50,7 @@ export default function Comprobante({ envio, alVolver, alCompartir }) {
     try {
       const respuesta = await pedir(`/transferencias/${envio.id}/${accion}`, { metodo: 'POST' });
       setEstado(respuesta.estado);
+      if (respuesta.estado === 'DESHECHA') marcar('deshacer');
     } catch (e) {
       setError(e.message);
     }
