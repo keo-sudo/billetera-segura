@@ -1,0 +1,88 @@
+package com.renzozavala.billeterasegura.usuario;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/auth")
+@Tag(name = "Usuarios")
+public class AuthController {
+
+    public record RegistroRequest(
+            @NotBlank(message = "El nombre es obligatorio")
+            @Size(max = 100, message = "El nombre admite hasta 100 caracteres")
+            String nombre,
+
+            @NotBlank(message = "El correo es obligatorio")
+            @Email(message = "El correo no es valido")
+            @Size(max = 254, message = "El correo es demasiado largo")
+            String correo,
+
+            @NotBlank(message = "La contrasena es obligatoria")
+            @Size(min = 10, max = 72, message = "La contrasena debe tener entre 10 y 72 caracteres")
+            String contrasena) {
+    }
+
+    public record LoginRequest(
+            @NotBlank(message = "El correo es obligatorio")
+            @Size(max = 254, message = "El correo es demasiado largo")
+            String correo,
+
+            @NotBlank(message = "La contrasena es obligatoria")
+            @Size(max = 72, message = "La contrasena es demasiado larga")
+            String contrasena) {
+    }
+
+    public record TokenResponse(String token, long segundosDeVida) {
+    }
+
+    // No incluye el hash de la contrasena: nunca debe salir de la app.
+    public record UsuarioResponse(UUID id, String nombre, String correo, Usuario.Rol rol) {
+
+        static UsuarioResponse de(Usuario u) {
+            return new UsuarioResponse(u.getId(), u.getNombre(), u.getCorreo(), u.getRol());
+        }
+    }
+
+    private final AuthService servicio;
+
+    public AuthController(AuthService servicio) {
+        this.servicio = servicio;
+    }
+
+    @PostMapping("/registro")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Registrarse")
+    public UsuarioResponse registrar(@Valid @RequestBody RegistroRequest datos) {
+        return UsuarioResponse.de(servicio.registrar(datos.nombre(), datos.correo(), datos.contrasena()));
+    }
+
+    @PostMapping("/login")
+    @Operation(summary = "Entrar y recibir un token")
+    public TokenResponse entrar(@Valid @RequestBody LoginRequest datos) {
+        String token = servicio.entrar(datos.correo(), datos.contrasena());
+        return new TokenResponse(token, AuthService.DURACION_TOKEN.toSeconds());
+    }
+
+    @GetMapping("/yo")
+    @SecurityRequirement(name = "token")
+    @Operation(summary = "Ver mis datos")
+    public UsuarioResponse yo(@AuthenticationPrincipal Jwt token) {
+        return UsuarioResponse.de(servicio.buscar(UUID.fromString(token.getSubject())));
+    }
+}

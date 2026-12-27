@@ -1,0 +1,65 @@
+package com.renzozavala.billeterasegura.usuario;
+
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import java.nio.charset.StandardCharsets;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+@SecurityScheme(name = "token", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
+public class SeguridadConfig {
+
+    @Bean
+    SecurityFilterChain reglas(HttpSecurity http) throws Exception {
+        return http
+                // La API usa un token en cada pedido, no cookies, por eso no necesita CSRF.
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(rutas -> rutas
+                        .requestMatchers("/api/auth/yo").authenticated()
+                        // Temporal: las cuentas y transferencias se cierran en la parte B.
+                        .anyRequest().permitAll())
+                .oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()))
+                .build();
+    }
+
+    @Bean
+    PasswordEncoder codificador() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    SecretKey claveJwt(@Value("${app.jwt.secret}") String secreto) {
+        byte[] bytes = secreto.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 32) {
+            throw new IllegalStateException("JWT_SECRET debe tener al menos 32 caracteres");
+        }
+        return new SecretKeySpec(bytes, "HmacSHA256");
+    }
+
+    @Bean
+    JwtEncoder creadorDeTokens(SecretKey claveJwt) {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(claveJwt));
+    }
+
+    @Bean
+    JwtDecoder lectorDeTokens(SecretKey claveJwt) {
+        return NimbusJwtDecoder.withSecretKey(claveJwt).macAlgorithm(MacAlgorithm.HS256).build();
+    }
+}
