@@ -5,6 +5,7 @@ const TRAZOS = {
   contactos: 'M5 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M2 20c0-4 3-6 7-6s7 2 7 6M17 4.500a4 4 0 0 1 0 7M19 14.600c2 .8 3 2.600 3 5.400',
   recibos: 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6',
   enviar: 'M7 17 17 7M8 7h9v9',
+  borrar: 'M9 5h11v14H9l-6-7zM12 9l5 6M17 9l-5 6',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v2M14 20h2M20 20h-1',
 };
 

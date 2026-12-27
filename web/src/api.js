@@ -18,14 +18,14 @@ export function salir() {
   sessionStorage.removeItem(CLAVE);
 }
 
-export async function pedir(ruta, { metodo = 'GET', cuerpo, cabeceras = {} } = {}) {
+export async function pedir(ruta, { metodo = 'GET', cuerpo, cabeceras = {}, conSesion = true } = {}) {
   let respuesta;
   try {
     respuesta = await fetch(`/api${ruta}`, {
       method: metodo,
       headers: {
         ...(cuerpo && { 'Content-Type': 'application/json' }),
-        ...(token && { Authorization: `Bearer ${token}` }),
+        ...(token && conSesion && { Authorization: `Bearer ${token}` }),
         ...cabeceras,
       },
       body: cuerpo && JSON.stringify(cuerpo),
@@ -37,7 +37,7 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, cabeceras = {} } = {
   const datos = await respuesta.json().catch(() => null);
   if (respuesta.ok) return datos;
 
-  if (respuesta.status === 401 && token) {
+  if (respuesta.status === 401 && token && conSesion) {
     salir();
     window.dispatchEvent(new Event('sesion-vencida'));
   }
@@ -48,10 +48,27 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, cabeceras = {} } = {
   );
 }
 
+function guardarToken(nuevo) {
+  token = nuevo;
+  sessionStorage.setItem(CLAVE, token);
+}
+
+/** Devuelve si ademas hace falta el PIN para abrir la billetera. */
 export async function entrar(correo, contrasena) {
   const datos = await pedir('/auth/login', { metodo: 'POST', cuerpo: { correo, contrasena } });
-  token = datos.token;
-  sessionStorage.setItem(CLAVE, token);
+  guardarToken(datos.token);
+  return datos.pidePin;
+}
+
+export async function abrirConPin(pin) {
+  const datos = await pedir('/pin/entrar', { metodo: 'POST', cuerpo: { pin } });
+  guardarToken(datos.token);
+}
+
+/** Falla si la contrasena no es la mia. No toca la sesion abierta. */
+export async function comprobarContrasena(contrasena) {
+  const { correo } = await pedir('/auth/yo');
+  await pedir('/auth/login', { metodo: 'POST', cuerpo: { correo, contrasena }, conSesion: false });
 }
 
 /** Trae mi cuenta. Si es la primera vez que entro, la crea. */

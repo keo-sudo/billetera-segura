@@ -18,8 +18,7 @@ export default function Entrar({ aviso, alEntrar }) {
         const celular = datos.celular.replace(/\D/g, '');
         await pedir('/auth/registro', { metodo: 'POST', cuerpo: { ...datos, celular } });
       }
-      await entrar(datos.correo, datos.contrasena);
-      alEntrar();
+      alEntrar(await entrar(datos.correo, datos.contrasena));
     } catch (e) {
       setCampos(e.campos ?? {});
       setError(e.estado === 401 ? 'Correo o contraseña incorrectos' : e.message);

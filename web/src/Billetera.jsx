@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { obtenerCuenta } from './api.js';
 import Comprobante from './Comprobante.jsx';
 import Contactos from './Contactos.jsx';
+import CrearPin from './CrearPin.jsx';
 import Enviar from './Enviar.jsx';
 import Historial from './Historial.jsx';
 import Icono from './Icono.jsx';
@@ -21,7 +22,7 @@ function vistaInicial() {
   return /^9\d{8}$/.test(celular) ? { nombre: 'enviar', celular } : { nombre: 'inicio' };
 }
 
-export default function Billetera({ alSalir }) {
+export default function Billetera({ alSalir, alCrearPin }) {
   const [vista, setVista] = useState(vistaInicial);
   const [cuenta, setCuenta] = useState(null);
   const [error, setError] = useState('');
@@ -85,7 +86,18 @@ export default function Billetera({ alSalir }) {
       case 'recibir':
         return <Recibir alVolver={volver} />;
       case 'perfil':
-        return <Perfil alSalir={alSalir} />;
+        return <Perfil alSalir={alSalir} alAbrirPin={(yaTiene) => ir('pin', { yaTiene })} />;
+      case 'pin':
+        return (
+          <CrearPin
+            yaTiene={vista.yaTiene}
+            alVolver={() => ir('perfil')}
+            alGuardar={() => {
+              alCrearPin();
+              ir('perfil');
+            }}
+          />
+        );
       default:
         return <Inicio cuenta={cuenta} ir={ir} />;
     }

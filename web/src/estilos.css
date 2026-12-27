@@ -253,3 +253,21 @@ button:disabled { cursor: wait; opacity: 0.6; }
 
 .boton.con-flecha:disabled { background: var(--linea); color: var(--gris); opacity: 1; cursor: not-allowed; }
 .boton.con-flecha:disabled span { background: #a9aea4; }
+
+/* PIN */
+.pin { padding-top: 32px; text-align: center; }
+.pin .marca { justify-content: center; }
+.pin .error { min-height: 20px; }
+.puntos { display: flex; justify-content: center; gap: 14px; padding: 18px 0 6px; }
+.puntos i { width: 16px; height: 16px; border: 1.5px solid var(--tinta); border-radius: 50%; }
+.puntos .lleno { background: var(--tinta); }
+.teclado { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.teclado button {
+  height: 64px; border: 0; border-radius: 20px; background: var(--fondo);
+  font-size: 24px; font-weight: 600; display: grid; place-items: center; touch-action: manipulation;
+}
+.teclado button:active { background: var(--verde); }
+.tapado:not(:placeholder-shown) { -webkit-text-security: disc; letter-spacing: 0.2em; }
+.ajuste { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ajuste > div { display: flex; flex-direction: column; }
+.ajuste small { font-size: 13px; color: var(--gris); }

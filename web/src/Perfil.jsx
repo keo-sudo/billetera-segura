@@ -1,8 +1,9 @@
 import { celularConEspacios, iniciales } from './formato.js';
 import usePedir from './usePedir.js';
 
-export default function Perfil({ alSalir }) {
+export default function Perfil({ alSalir, alAbrirPin }) {
   const { datos: yo, error } = usePedir('/auth/yo');
+  const { datos: pin } = usePedir('/pin');
 
   return (
     <main className="pantalla">
@@ -19,6 +20,17 @@ export default function Perfil({ alSalir }) {
             <div><dt>Celular</dt><dd>{yo.celular ? celularConEspacios(yo.celular) : 'Sin registrar'}</dd></div>
             <div><dt>Correo</dt><dd>{yo.correo}</dd></div>
           </dl>
+        </section>
+      )}
+      {pin && (
+        <section className="recibo ajuste">
+          <div>
+            <strong>PIN de seguridad</strong>
+            <small>{pin.configurado ? 'Activado' : 'Protege tu app con un PIN'}</small>
+          </div>
+          <button className="borde" onClick={() => alAbrirPin(pin.configurado)}>
+            {pin.configurado ? 'Cambiar' : 'Crear'}
+          </button>
         </section>
       )}
       <button className="boton contorno" onClick={alSalir}>Cerrar sesión</button>
