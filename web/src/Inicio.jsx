@@ -1,13 +1,8 @@
 import { useEffect, useState } from 'react';
 import { obtenerCuenta, pedir } from './api.js';
+import { fecha, iniciales, soles } from './formato.js';
 
-const soles = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
-const fecha = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
-
-const iniciales = (nombre) =>
-  nombre.trim().split(/\s+/).slice(0, 2).map((parte) => parte[0]).join('').toUpperCase();
-
-export default function Inicio({ alSalir }) {
+export default function Inicio({ alSalir, alEnviar }) {
   const [cuenta, setCuenta] = useState(null);
   const [movimientos, setMovimientos] = useState([]);
   const [visible, setVisible] = useState(true);
@@ -58,9 +53,14 @@ export default function Inicio({ alSalir }) {
           <span>Saldo disponible</span>
           <button className="ojo" onClick={() => setVisible(!visible)}>{visible ? 'Ocultar' : 'Mostrar'}</button>
         </div>
-        <p className="saldo-monto">{visible ? soles.format(cuenta.saldo) : 'S/ ••••••'}</p>
+        <p className="saldo-monto">{visible ? soles(cuenta.saldo) : 'S/ ••••••'}</p>
         <span className="etiqueta">Dinero ficticio</span>
       </section>
+
+      <button className="boton principal con-flecha" onClick={() => alEnviar(cuenta)}>
+        Enviar dinero
+        <span aria-hidden="true">→</span>
+      </button>
 
       <section>
         <h2 className="marcador subtitulo">Movimientos</h2>
@@ -68,7 +68,7 @@ export default function Inicio({ alSalir }) {
           ? <p className="vacio">Aquí aparecerán tus envíos y lo que recibas.</p>
           : (
             <ul className="movimientos">
-              {movimientos.map((m) => <Movimiento key={m.transferenciaId} {...m} />)}
+              {movimientos.map((m) => <Movimiento key={m.transferenciaId} movimiento={m} />)}
             </ul>
           )}
       </section>
@@ -76,16 +76,18 @@ export default function Inicio({ alSalir }) {
   );
 }
 
-function Movimiento({ tipo, contraparte, monto, fecha: cuando }) {
-  const recibido = tipo === 'RECIBIDA';
+function Movimiento({ movimiento }) {
+  const recibido = movimiento.tipo === 'RECIBIDA';
   return (
     <li>
-      <span className={`avatar ${recibido ? 'claro' : ''}`} aria-hidden="true">{iniciales(contraparte)}</span>
+      <span className={`avatar ${recibido ? 'claro' : ''}`} aria-hidden="true">
+        {iniciales(movimiento.contraparte)}
+      </span>
       <div>
-        <strong>{contraparte}</strong>
-        <small>{fecha.format(new Date(cuando))}</small>
+        <strong>{movimiento.contraparte}</strong>
+        <small>{fecha(movimiento.fecha)}</small>
       </div>
-      <b className={recibido ? 'entra' : ''}>{recibido ? '+' : '−'} {soles.format(monto)}</b>
+      <b className={recibido ? 'entra' : ''}>{recibido ? '+' : '−'} {soles(movimiento.monto)}</b>
     </li>
   );
 }
