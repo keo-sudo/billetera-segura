@@ -6,8 +6,10 @@ import com.renzozavala.billeterasegura.antifraude.EvaluadorRiesgo.Resultado;
 import com.renzozavala.billeterasegura.cuenta.Cuenta;
 import com.renzozavala.billeterasegura.cuenta.CuentaService;
 import com.renzozavala.billeterasegura.error.MismaCuentaException;
+import com.renzozavala.billeterasegura.error.SaldoInsuficienteException;
 import com.renzozavala.billeterasegura.libro.Asiento;
 import com.renzozavala.billeterasegura.libro.AsientoRepository;
+import com.renzozavala.billeterasegura.pin.ModoEmergencia;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -28,18 +30,21 @@ public class TransferenciaService {
     private final AsientoRepository asientos;
     private final Antifraude antifraude;
     private final EsperaService espera;
+    private final ModoEmergencia emergencia;
 
     public TransferenciaService(
             CuentaService cuentas,
             TransferenciaRepository transferencias,
             AsientoRepository asientos,
             Antifraude antifraude,
-            EsperaService espera) {
+            EsperaService espera,
+            ModoEmergencia emergencia) {
         this.cuentas = cuentas;
         this.transferencias = transferencias;
         this.asientos = asientos;
         this.antifraude = antifraude;
         this.espera = espera;
+        this.emergencia = emergencia;
     }
 
     /** Todo ocurre en una transaccion: si un paso falla, no se guarda ninguno. */
@@ -64,6 +69,10 @@ public class TransferenciaService {
             return comprobarMismoEnvio(anterior.get(), datos);
         }
 
+        // En una emergencia solo se puede enviar el senuelo, con el mismo error de saldo de siempre.
+        if (datos.monto().compareTo(emergencia.saldoVisible(origen)) > 0) {
+            throw new SaldoInsuficienteException();
+        }
         BigDecimal saldoAntes = origen.getSaldo();
         origen.retirar(datos.monto());
 
@@ -92,8 +101,13 @@ public class TransferenciaService {
 
     @Transactional(readOnly = true)
     public List<MovimientoResponse> movimientos(UUID cuentaId, int pagina, int tamano) {
-        cuentas.buscar(cuentaId);
-        return transferencias.buscarPorCuenta(cuentaId, PageRequest.of(pagina, tamano)).stream()
+        Cuenta cuenta = cuentas.buscar(cuentaId);
+        PageRequest cuales = PageRequest.of(pagina, tamano);
+        return emergencia.activo(cuenta.getUsuarioId())
+                .map(pin -> transferencias.buscarVisiblesEnEmergencia(
+                        cuentaId, pin.getEmergenciaDesde(), pin.getMontoSenuelo(), cuales))
+                .orElseGet(() -> transferencias.buscarPorCuenta(cuentaId, cuales))
+                .stream()
                 .map(t -> MovimientoResponse.de(t, cuentaId))
                 .toList();
     }

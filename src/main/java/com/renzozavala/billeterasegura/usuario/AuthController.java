@@ -54,7 +54,7 @@ public class AuthController {
             String contrasena) {
     }
 
-    public record TokenResponse(String token, long segundosDeVida) {
+    public record TokenResponse(String token, long segundosDeVida, boolean pidePin) {
     }
 
     // No incluye el hash de la contrasena: nunca debe salir de la app.
@@ -82,8 +82,8 @@ public class AuthController {
     @PostMapping("/login")
     @Operation(summary = "Entrar y recibir un token")
     public TokenResponse entrar(@Valid @RequestBody LoginRequest datos) {
-        String token = servicio.entrar(datos.correo(), datos.contrasena());
-        return new TokenResponse(token, AuthService.DURACION_TOKEN.toSeconds());
+        AuthService.Sesion sesion = servicio.entrar(datos.correo(), datos.contrasena());
+        return new TokenResponse(sesion.token(), AuthService.DURACION_TOKEN.toSeconds(), sesion.pidePin());
     }
 
     @GetMapping("/yo")

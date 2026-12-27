@@ -1,5 +1,6 @@
 package com.renzozavala.billeterasegura.cuenta;
 
+import com.renzozavala.billeterasegura.pin.ModoEmergencia;
 import com.renzozavala.billeterasegura.usuario.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -26,10 +27,12 @@ public class CuentaController {
 
     private final CuentaService servicio;
     private final AuthService usuarios;
+    private final ModoEmergencia emergencia;
 
-    public CuentaController(CuentaService servicio, AuthService usuarios) {
+    public CuentaController(CuentaService servicio, AuthService usuarios, ModoEmergencia emergencia) {
         this.servicio = servicio;
         this.usuarios = usuarios;
+        this.emergencia = emergencia;
     }
 
     @PostMapping
@@ -38,14 +41,14 @@ public class CuentaController {
     public ResponseEntity<CuentaResponse> crear(@AuthenticationPrincipal Jwt token) {
         UUID usuarioId = UUID.fromString(token.getSubject());
         String titular = usuarios.buscar(usuarioId).getNombre();
-        CuentaResponse cuenta = CuentaResponse.de(servicio.crear(titular, usuarioId));
+        CuentaResponse cuenta = responder(servicio.crear(titular, usuarioId));
         return ResponseEntity.created(URI.create("/api/cuentas/" + cuenta.id())).body(cuenta);
     }
 
     @GetMapping("/mia")
     @Operation(summary = "Ver mi cuenta y mi saldo")
     public CuentaResponse mia(@AuthenticationPrincipal Jwt token) {
-        return CuentaResponse.de(servicio.buscarDeUsuario(UUID.fromString(token.getSubject())));
+        return responder(servicio.buscarDeUsuario(UUID.fromString(token.getSubject())));
     }
 
     @GetMapping("/por-celular/{celular}")
@@ -58,6 +61,11 @@ public class CuentaController {
     @Operation(summary = "Ver una cuenta mia por su id")
     public CuentaResponse ver(@PathVariable UUID id, @AuthenticationPrincipal Jwt token) {
         servicio.comprobarDueno(id, UUID.fromString(token.getSubject()));
-        return CuentaResponse.de(servicio.buscar(id));
+        return responder(servicio.buscar(id));
+    }
+
+    // El saldo nunca sale directo de la cuenta: en una emergencia se muestra el senuelo.
+    private CuentaResponse responder(Cuenta cuenta) {
+        return CuentaResponse.de(cuenta, emergencia.saldoVisible(cuenta));
     }
 }

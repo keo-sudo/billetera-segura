@@ -1,5 +1,6 @@
 package com.renzozavala.billeterasegura.usuario;
 
+import com.renzozavala.billeterasegura.pin.PinRepository;
 import com.renzozavala.billeterasegura.proteccion.LimiteDeIntentos;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -22,20 +23,32 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class AuthService {
 
-    static final Duration DURACION_TOKEN = Duration.ofMinutes(30);
+    public static final Duration DURACION_TOKEN = Duration.ofMinutes(30);
+
+    /** Marca el token de quien puso su contrasena pero todavia no su PIN. */
+    static final String PIN_PENDIENTE = "pin_pendiente";
+
+    public record Sesion(String token, boolean pidePin) {
+    }
 
     private final UsuarioRepository usuarios;
     private final PasswordEncoder codificador;
     private final JwtEncoder tokens;
     private final LimiteDeIntentos limites;
+    private final PinRepository pines;
     private final String hashDeRelleno;
 
     public AuthService(
-            UsuarioRepository usuarios, PasswordEncoder codificador, JwtEncoder tokens, LimiteDeIntentos limites) {
+            UsuarioRepository usuarios,
+            PasswordEncoder codificador,
+            JwtEncoder tokens,
+            LimiteDeIntentos limites,
+            PinRepository pines) {
         this.usuarios = usuarios;
         this.codificador = codificador;
         this.tokens = tokens;
         this.limites = limites;
+        this.pines = pines;
         this.hashDeRelleno = codificador.encode(UUID.randomUUID().toString());
     }
 
@@ -62,7 +75,7 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public String entrar(String correo, String contrasena) {
+    public Sesion entrar(String correo, String contrasena) {
         String correoLimpio = limpiar(correo);
         // Protege cada correo aunque los intentos vengan de muchas direcciones. Cuenta igual si no existe.
         String claveLimite = "login-correo:" + correoLimpio;
@@ -76,7 +89,8 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos");
         }
         limites.olvidar(claveLimite);
-        return crearToken(usuario.get());
+        boolean pidePin = pines.existsById(usuario.get().getId());
+        return new Sesion(crearToken(usuario.get(), pidePin), pidePin);
     }
 
     @Transactional(readOnly = true)
@@ -85,17 +99,30 @@ public class AuthService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "El usuario ya no existe"));
     }
 
-    private String crearToken(Usuario usuario) {
+    @Transactional(readOnly = true)
+    public boolean contrasenaCorrecta(UUID id, String contrasena) {
+        return codificador.matches(contrasena, buscar(id).getContrasenaHash());
+    }
+
+    /** El token es igual con cualquiera de los dos PIN: no dice cual se uso. */
+    @Transactional(readOnly = true)
+    public String tokenConPin(UUID id) {
+        return crearToken(buscar(id), false);
+    }
+
+    private String crearToken(Usuario usuario, boolean pinPendiente) {
         Instant ahora = Instant.now();
-        JwtClaimsSet datos = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder datos = JwtClaimsSet.builder()
                 .issuer("billetera-segura")
                 .subject(usuario.getId().toString())
                 .claim("rol", usuario.getRol().name())
                 .issuedAt(ahora)
-                .expiresAt(ahora.plus(DURACION_TOKEN))
-                .build();
+                .expiresAt(ahora.plus(DURACION_TOKEN));
+        if (pinPendiente) {
+            datos.claim(PIN_PENDIENTE, true);
+        }
         JwsHeader firma = JwsHeader.with(MacAlgorithm.HS256).build();
-        return tokens.encode(JwtEncoderParameters.from(firma, datos)).getTokenValue();
+        return tokens.encode(JwtEncoderParameters.from(firma, datos.build())).getTokenValue();
     }
 
     private static String limpiar(String correo) {

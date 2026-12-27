@@ -9,12 +9,15 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
@@ -32,13 +35,22 @@ public class SeguridadConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rutas -> rutas
-                                                .requestMatchers("/api/auth/registro", "/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/registro", "/api/auth/login").permitAll()
                         .requestMatchers("/api-docs", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
-                        // Todo lo demas pide token, incluso las rutas que agreguemos despues.
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/auth/yo", "/api/pin/**").authenticated()
+                        // Todo lo demas pide token y PIN, incluso las rutas que agreguemos despues.
+                        .anyRequest().access((sesion, pedido) -> new AuthorizationDecision(conPin(sesion.get()))))
                 .oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()))
                 .build();
+    }
+
+    /** Quien no configuro un PIN entra solo con su contrasena. */
+    private static boolean conPin(Authentication sesion) {
+        return sesion != null
+                && sesion.isAuthenticated()
+                && sesion.getPrincipal() instanceof Jwt token
+                && !token.hasClaim(AuthService.PIN_PENDIENTE);
     }
 
     @Bean
