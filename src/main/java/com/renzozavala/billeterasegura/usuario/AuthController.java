@@ -31,16 +31,16 @@ public class AuthController {
             String nombre,
 
             @NotBlank(message = "El correo es obligatorio")
-            @Email(message = "El correo no es valido")
+            @Email(message = "El correo no es válido")
             @Size(max = 254, message = "El correo es demasiado largo")
             String correo,
 
             @NotNull(message = "El celular es obligatorio")
-            @Pattern(regexp = "9[0-9]{8}", message = "El celular debe tener 9 digitos y empezar con 9")
+            @Pattern(regexp = "9[0-9]{8}", message = "El celular debe tener 9 dígitos y empezar con 9")
             String celular,
 
-            @NotBlank(message = "La contrasena es obligatoria")
-            @Size(min = 10, max = 72, message = "La contrasena debe tener entre 10 y 72 caracteres")
+            @NotBlank(message = "La contraseña es obligatoria")
+            @Size(min = 10, max = 72, message = "La contraseña debe tener entre 10 y 72 caracteres")
             String contrasena) {
     }
 
@@ -49,8 +49,8 @@ public class AuthController {
             @Size(max = 254, message = "El correo es demasiado largo")
             String correo,
 
-            @NotBlank(message = "La contrasena es obligatoria")
-            @Size(max = 72, message = "La contrasena es demasiado larga")
+            @NotBlank(message = "La contraseña es obligatoria")
+            @Size(max = 72, message = "La contraseña es demasiado larga")
             String contrasena) {
     }
 

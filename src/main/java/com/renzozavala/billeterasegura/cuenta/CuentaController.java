@@ -49,7 +49,7 @@ public class CuentaController {
     }
 
     @GetMapping("/por-celular/{celular}")
-    @Operation(summary = "Ver a quien le voy a enviar")
+    @Operation(summary = "Ver a quién le voy a enviar")
     public DestinatarioResponse porCelular(@PathVariable @Pattern(regexp = "9[0-9]{8}") String celular) {
         return DestinatarioResponse.de(servicio.buscarPorCelular(celular));
     }

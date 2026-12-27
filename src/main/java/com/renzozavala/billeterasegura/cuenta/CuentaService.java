@@ -52,7 +52,7 @@ public class CuentaService {
     @Transactional(readOnly = true)
     public Cuenta buscarDeUsuario(UUID usuarioId) {
         return cuentas.findByUsuarioId(usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Todavia no tienes una cuenta"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Todavía no tienes una cuenta"));
     }
 
     @Transactional(readOnly = true)

@@ -46,7 +46,7 @@ public class TransferenciaController {
     }
 
     @GetMapping("/api/cuentas/{cuentaId}/movimientos")
-    @Operation(summary = "Ver mi historial, del mas reciente al mas antiguo")
+    @Operation(summary = "Ver mi historial, del más reciente al más antiguo")
     public List<MovimientoResponse> movimientos(
             @PathVariable UUID cuentaId,
             @RequestParam(defaultValue = "0") @Min(0) int pagina,

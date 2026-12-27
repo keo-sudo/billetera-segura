@@ -28,7 +28,7 @@ public class ContactoController {
     }
 
     @GetMapping("/api/contactos")
-    @Operation(summary = "Ver a quienes les envie, del mas reciente al mas antiguo")
+    @Operation(summary = "Ver a quiénes les envié, del más reciente al más antiguo")
     public List<ContactoResponse> recientes(@AuthenticationPrincipal Jwt token) {
         // La cuenta sale del token, asi nadie puede pedir los contactos de otro.
         UUID cuentaId = cuentas.buscarDeUsuario(UUID.fromString(token.getSubject())).getId();

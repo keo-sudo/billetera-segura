@@ -41,7 +41,7 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
                 .getFieldErrors()
                 .forEach(error -> campos.putIfAbsent(error.getField(), error.getDefaultMessage()));
 
-        ProblemDetail problema = ProblemDetail.forStatusAndDetail(status, "Hay datos invalidos en la solicitud");
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(status, "Hay datos inválidos en la solicitud");
         problema.setProperty("campos", campos);
         return handleExceptionInternal(e, problema, headers, status, request);
     }

@@ -74,7 +74,7 @@ public class TransferenciaService {
                 && anterior.getMonto().compareTo(datos.monto()) == 0
                 && Objects.equals(anterior.getConcepto(), datos.concepto());
         if (!iguales) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Esa clave ya se uso en un envio distinto");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Esa clave ya se usó en un envío distinto");
         }
         return anterior;
     }

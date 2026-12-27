@@ -1,5 +1,6 @@
 package com.renzozavala.billeterasegura.usuario;
 
+import com.renzozavala.billeterasegura.proteccion.LimiteDeIntentos;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
@@ -26,12 +27,15 @@ public class AuthService {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder codificador;
     private final JwtEncoder tokens;
+    private final LimiteDeIntentos limites;
     private final String hashDeRelleno;
 
-    public AuthService(UsuarioRepository usuarios, PasswordEncoder codificador, JwtEncoder tokens) {
+    public AuthService(
+            UsuarioRepository usuarios, PasswordEncoder codificador, JwtEncoder tokens, LimiteDeIntentos limites) {
         this.usuarios = usuarios;
         this.codificador = codificador;
         this.tokens = tokens;
+        this.limites = limites;
         this.hashDeRelleno = codificador.encode(UUID.randomUUID().toString());
     }
 
@@ -39,33 +43,39 @@ public class AuthService {
     public Usuario registrar(String nombre, String correo, String celular, String contrasena) {
         // BCrypt solo admite 72 bytes, y una letra con tilde ocupa mas de uno.
         if (contrasena.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contrasena es demasiado larga");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña es demasiado larga");
         }
         String correoLimpio = limpiar(correo);
         if (usuarios.existsByCorreo(correoLimpio)) {
-            throw repetido("Ese correo ya esta registrado");
+            throw repetido("Ese correo ya está registrado");
         }
         if (usuarios.existsByCelular(celular)) {
-            throw repetido("Ese celular ya esta registrado");
+            throw repetido("Ese celular ya está registrado");
         }
         try {
             return usuarios.saveAndFlush(
                     new Usuario(nombre.strip(), correoLimpio, celular, codificador.encode(contrasena)));
         } catch (DataIntegrityViolationException e) {
             // Dos registros iguales a la vez: la base solo acepta uno.
-            throw repetido("Ese correo o celular ya esta registrado");
+            throw repetido("Ese correo o celular ya está registrado");
         }
     }
 
     @Transactional(readOnly = true)
     public String entrar(String correo, String contrasena) {
-        Optional<Usuario> usuario = usuarios.findByCorreo(limpiar(correo));
+        String correoLimpio = limpiar(correo);
+        // Protege cada correo aunque los intentos vengan de muchas direcciones. Cuenta igual si no existe.
+        String claveLimite = "login-correo:" + correoLimpio;
+        limites.registrar(claveLimite, 8, Duration.ofMinutes(15));
+
+        Optional<Usuario> usuario = usuarios.findByCorreo(correoLimpio);
         // Aunque el correo no exista se compara igual, para no revelarlo por el tiempo de respuesta.
         String hash = usuario.map(Usuario::getContrasenaHash).orElse(hashDeRelleno);
         boolean coincide = codificador.matches(contrasena, hash);
         if (usuario.isEmpty() || !coincide) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo o contrasena incorrectos");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos");
         }
+        limites.olvidar(claveLimite);
         return crearToken(usuario.get());
     }
 
