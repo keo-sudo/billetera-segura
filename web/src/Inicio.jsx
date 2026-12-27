@@ -1,41 +1,12 @@
-import { useEffect, useState } from 'react';
-import { obtenerCuenta, pedir } from './api.js';
-import { fecha, iniciales, soles } from './formato.js';
+import { useState } from 'react';
+import { soles } from './formato.js';
+import Icono from './Icono.jsx';
+import Movimiento from './Movimiento.jsx';
+import usePedir from './usePedir.js';
 
-export default function Inicio({ alSalir, alEnviar }) {
-  const [cuenta, setCuenta] = useState(null);
-  const [movimientos, setMovimientos] = useState([]);
+export default function Inicio({ cuenta, ir }) {
   const [visible, setVisible] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let vigente = true;
-    async function cargar() {
-      try {
-        const mia = await obtenerCuenta();
-        const lista = await pedir(`/cuentas/${mia.id}/movimientos?tamano=5`);
-        if (!vigente) return;
-        setCuenta(mia);
-        setMovimientos(lista);
-      } catch (e) {
-        if (vigente) setError(e.message);
-      }
-    }
-    cargar();
-    return () => {
-      vigente = false;
-    };
-  }, []);
-
-  if (error) {
-    return (
-      <main className="pantalla">
-        <p className="error" role="alert">{error}</p>
-        <button className="boton principal" onClick={() => window.location.reload()}>Reintentar</button>
-      </main>
-    );
-  }
-  if (!cuenta) return <main className="pantalla"><p role="status">Cargando tu cuenta…</p></main>;
+  const { datos: movimientos, error } = usePedir(`/cuentas/${cuenta.id}/movimientos?tamano=5`);
 
   return (
     <main className="pantalla">
@@ -44,7 +15,6 @@ export default function Inicio({ alSalir, alEnviar }) {
           <p>Hola de nuevo,</p>
           <h1>{cuenta.titular}</h1>
         </div>
-        <button className="borde" onClick={alSalir}>Salir</button>
       </header>
 
       <section className="saldo" aria-label="Saldo">
@@ -57,38 +27,34 @@ export default function Inicio({ alSalir, alEnviar }) {
         <span className="etiqueta">Dinero ficticio</span>
       </section>
 
-      <button className="boton principal con-flecha" onClick={() => alEnviar(cuenta)}>
-        Enviar dinero
-        <span aria-hidden="true">→</span>
-      </button>
+      <section className="tarjetas" aria-label="Operaciones">
+        <button className="tarjeta verde" onClick={() => ir('enviar')}>
+          Enviar<br />dinero
+          <span className="circulo"><Icono nombre="enviar" tamano={18} /></span>
+        </button>
+        <button className="tarjeta" onClick={() => ir('recibir')}>
+          Recibir<br />con QR
+          <span className="circulo"><Icono nombre="qr" tamano={18} /></span>
+        </button>
+        <button className="tarjeta chica" onClick={() => ir('contactos')}>
+          <Icono nombre="contactos" tamano={22} />Contactos
+        </button>
+        <button className="tarjeta chica" onClick={() => ir('historial')}>
+          <Icono nombre="recibos" tamano={22} />Recibos
+        </button>
+      </section>
 
       <section>
         <h2 className="marcador subtitulo">Movimientos</h2>
-        {movimientos.length === 0
-          ? <p className="vacio">Aquí aparecerán tus envíos y lo que recibas.</p>
-          : (
-            <ul className="movimientos">
-              {movimientos.map((m) => <Movimiento key={m.transferenciaId} movimiento={m} />)}
-            </ul>
-          )}
+        {error && <p className="error" role="alert">{error}</p>}
+        {movimientos?.length === 0 && <p className="vacio">Aquí aparecerán tus envíos y lo que recibas.</p>}
+        <ul className="movimientos">
+          {movimientos?.map((m) => (
+            <Movimiento key={m.transferenciaId} movimiento={m} alAbrir={(envio) => ir('comprobante', { envio })} />
+          ))}
+        </ul>
       </section>
     </main>
-  );
-}
-
-function Movimiento({ movimiento }) {
-  const recibido = movimiento.tipo === 'RECIBIDA';
-  return (
-    <li>
-      <span className={`avatar ${recibido ? 'claro' : ''}`} aria-hidden="true">
-        {iniciales(movimiento.contraparte)}
-      </span>
-      <div>
-        <strong>{movimiento.contraparte}</strong>
-        <small>{fecha(movimiento.fecha)}</small>
-      </div>
-      <b className={recibido ? 'entra' : ''}>{recibido ? '+' : '−'} {soles(movimiento.monto)}</b>
-    </li>
   );
 }
 

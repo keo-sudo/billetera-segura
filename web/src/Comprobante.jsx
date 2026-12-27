@@ -3,10 +3,12 @@ import { celularConEspacios, fecha, iniciales, soles } from './formato.js';
 
 export default function Comprobante({ envio, alVolver }) {
   const [copiado, setCopiado] = useState(false);
+  const { recibido } = envio;
   const operacion = envio.id.slice(0, 8).toUpperCase();
 
   async function compartir() {
-    const texto = `Envié ${soles(envio.monto)} a ${envio.nombre} en BilleteraSegura (dinero ficticio). Operación ${operacion}`;
+    const accion = recibido ? `Recibí ${soles(envio.monto)} de` : `Envié ${soles(envio.monto)} a`;
+    const texto = `${accion} ${envio.nombre} en BilleteraSegura (dinero ficticio). Operación ${operacion}`;
     try {
       if (navigator.share) {
         await navigator.share({ text: texto });
@@ -29,7 +31,7 @@ export default function Comprobante({ envio, alVolver }) {
           <circle className="frente" cx="170" cy="111" r="52" />
           <path d="M147 112l16 16 31-34" />
         </svg>
-        <h1>Envío listo</h1>
+        <h1>{recibido ? 'Dinero recibido' : 'Envío listo'}</h1>
         <p>{soles(envio.monto)}</p>
       </section>
 
@@ -37,12 +39,12 @@ export default function Comprobante({ envio, alVolver }) {
         <div className="persona">
           <span className="avatar claro" aria-hidden="true">{iniciales(envio.nombre)}</span>
           <div>
-            <small>Para</small>
+            <small>{recibido ? 'De' : 'Para'}</small>
             <strong>{envio.nombre}</strong>
           </div>
         </div>
         <dl>
-          <div><dt>Celular</dt><dd>{celularConEspacios(envio.celular)}</dd></div>
+          {envio.celular && <div><dt>Celular</dt><dd>{celularConEspacios(envio.celular)}</dd></div>}
           {envio.concepto && <div><dt>Mensaje</dt><dd>{envio.concepto}</dd></div>}
           <div><dt>Fecha</dt><dd>{fecha(envio.creadaEn)}</dd></div>
           <div><dt>Operación</dt><dd>{operacion}</dd></div>
@@ -53,7 +55,7 @@ export default function Comprobante({ envio, alVolver }) {
 
       <footer className="pie dos">
         <button className="boton contorno" onClick={compartir}>{copiado ? 'Copiado' : 'Compartir'}</button>
-        <button className="boton principal" onClick={alVolver}>Volver al inicio</button>
+        <button className="boton principal" onClick={alVolver}>Volver</button>
       </footer>
     </main>
   );

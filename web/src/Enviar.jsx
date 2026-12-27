@@ -4,8 +4,8 @@ import { celularConEspacios, iniciales, soles } from './formato.js';
 
 const MONTOS = [10, 20, 50, 100];
 
-export default function Enviar({ cuenta, alVolver, alEnviado }) {
-  const [celular, setCelular] = useState('');
+export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviado }) {
+  const [celular, setCelular] = useState(celularInicial);
   const [destino, setDestino] = useState(null);
   const [errorCelular, setErrorCelular] = useState('');
   const [monto, setMonto] = useState('');
