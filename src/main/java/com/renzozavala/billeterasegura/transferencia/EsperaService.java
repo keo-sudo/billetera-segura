@@ -54,14 +54,25 @@ public class EsperaService {
     public void completar(UUID id) {
         UUID destinoId = transferencias.buscarDestinoId(id).orElseThrow(EsperaService::noExiste);
         Transferencia envio = bloquear(id);
-        if (envio.getEstado() != EstadoTransferencia.EN_ESPERA) {
-            return;
+        if (envio.getEstado() == EstadoTransferencia.EN_ESPERA) {
+            entregar(envio, destinoId);
         }
+    }
 
-        Cuenta destino = cuentas.buscarParaMover(destinoId);
-        destino.depositar(envio.getMonto());
-        asientos.save(Asiento.entrada(destinoId, id, envio.getMonto()));
-        envio.cambiarEstado(EstadoTransferencia.COMPLETADA);
+    /** Quien envia confirma que no se equivoco y no quiere esperar. No sirve para los retenidos. */
+    @Transactional
+    public Transferencia entregarYa(UUID id, UUID usuarioId) {
+        UUID origenId = transferencias.buscarOrigenId(id).orElseThrow(EsperaService::noExiste);
+        comprobarQueEsSuyo(origenId, usuarioId);
+        UUID destinoId = transferencias.buscarDestinoId(id).orElseThrow(EsperaService::noExiste);
+
+        Transferencia envio = bloquear(id);
+        if (envio.getEstado() == EstadoTransferencia.EN_ESPERA) {
+            entregar(envio, destinoId);
+        } else if (envio.getEstado() != EstadoTransferencia.COMPLETADA) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Este envío no se puede entregar");
+        }
+        return envio;
     }
 
     /** Devuelve el dinero a quien lo envio, si todavia no llego. */
@@ -82,6 +93,13 @@ public class EsperaService {
         asientos.save(Asiento.devolucion(origenId, id, envio.getMonto()));
         envio.cambiarEstado(EstadoTransferencia.DESHECHA);
         return envio;
+    }
+
+    private void entregar(Transferencia envio, UUID destinoId) {
+        Cuenta destino = cuentas.buscarParaMover(destinoId);
+        destino.depositar(envio.getMonto());
+        asientos.save(Asiento.entrada(destinoId, envio.getId(), envio.getMonto()));
+        envio.cambiarEstado(EstadoTransferencia.COMPLETADA);
     }
 
     // Completar y deshacer bloquean la misma fila: si coinciden, uno espera y ve lo que hizo el otro.

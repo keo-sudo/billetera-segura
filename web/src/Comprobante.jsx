@@ -42,11 +42,16 @@ export default function Comprobante({ envio, alVolver }) {
     return () => clearInterval(intervalo);
   }, [enEspera, envio.llegaEn]);
 
-  async function deshacer() {
+  // Al llegar a cero lo entrega, para que el comprobante quede actualizado.
+  useEffect(() => {
+    if (enEspera && !recibido && faltan === 0) resolver('entregar');
+  }, [enEspera, recibido, faltan]);
+
+  async function resolver(accion) {
     setCargando(true);
     setError('');
     try {
-      const respuesta = await pedir(`/transferencias/${envio.id}/deshacer`, { metodo: 'POST' });
+      const respuesta = await pedir(`/transferencias/${envio.id}/${accion}`, { metodo: 'POST' });
       setEstado(respuesta.estado);
     } catch (e) {
       setError(e.message);
@@ -95,6 +100,9 @@ export default function Comprobante({ envio, alVolver }) {
       </section>
 
       {texto && <p className="explica" role="status">{texto}</p>}
+      {sePuedeDeshacer && (
+        <button className="enlace" onClick={() => resolver('entregar')} disabled={cargando}>Enviar ya</button>
+      )}
 
       <section className="recibo">
         <div className="persona">
@@ -117,8 +125,8 @@ export default function Comprobante({ envio, alVolver }) {
 
       <footer className={completada || sePuedeDeshacer ? 'pie dos' : 'pie'}>
         {sePuedeDeshacer && (
-          <button className="boton contorno" onClick={deshacer} disabled={cargando}>
-            {cargando ? 'Deshaciendo…' : 'Deshacer'}
+          <button className="boton contorno" onClick={() => resolver('deshacer')} disabled={cargando}>
+            Deshacer
           </button>
         )}
         {completada && (

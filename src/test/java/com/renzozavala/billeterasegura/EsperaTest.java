@@ -92,6 +92,18 @@ class EsperaTest {
     }
 
     @Test
+    void entregarYaNoEsperaYLuegoNoSePuedeDeshacer() {
+        UUID envio = enviar("200").getId();
+
+        assertThatThrownBy(() -> espera.entregarYa(envio, usuarioLuis)).isInstanceOf(ResponseStatusException.class);
+        assertThat(espera.entregarYa(envio, usuarioAna).getEstado()).isEqualTo(EstadoTransferencia.COMPLETADA);
+        espera.entregarYa(envio, usuarioAna);
+        assertThatThrownBy(() -> espera.deshacer(envio, usuarioAna)).isInstanceOf(ResponseStatusException.class);
+
+        comprobarSaldos("800", "1200");
+    }
+
+    @Test
     void soloQuienEnvioPuedeDeshacer() {
         UUID envio = enviar("200").getId();
 

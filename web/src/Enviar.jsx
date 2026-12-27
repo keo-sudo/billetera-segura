@@ -3,12 +3,14 @@ import { pedir } from './api.js';
 import { celularConEspacios, iniciales, soles } from './formato.js';
 
 const MONTOS = [10, 20, 50, 100];
+const MAXIMO_CENTIMOS = 99_999_999;
+const conDecimales = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviado }) {
   const [celular, setCelular] = useState(celularInicial);
   const [destino, setDestino] = useState(null);
   const [errorCelular, setErrorCelular] = useState('');
-  const [monto, setMonto] = useState('');
+  const [centimos, setCentimos] = useState(0);
   const [concepto, setConcepto] = useState('');
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -48,14 +50,21 @@ export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviad
     setClave(crypto.randomUUID());
   }
 
+  // Como en los bancos: los numeros entran por los centimos. 6 0 0 0 se lee 60.00
   function cambiarMonto(texto) {
-    const limpio = texto.replace(',', '.');
-    if (/^\d{0,6}(\.\d{0,2})?$/.test(limpio)) editar(setMonto, limpio);
+    const valor = Number(texto.replace(/\D/g, ''));
+    if (valor <= MAXIMO_CENTIMOS) editar(setCentimos, valor);
   }
 
-  const numero = Number(monto) || 0;
+  // El cursor siempre va al final, para que cada numero entre por la derecha.
+  function cursorAlFinal({ target }) {
+    const fin = target.value.length;
+    if (target.selectionStart !== fin || target.selectionEnd !== fin) target.setSelectionRange(fin, fin);
+  }
+
+  const numero = centimos / 100;
   // Se calcula en centimos porque los decimales de JavaScript no son exactos.
-  const quedan = (Math.round(cuenta.saldo * 100) - Math.round(numero * 100)) / 100;
+  const quedan = (Math.round(cuenta.saldo * 100) - centimos) / 100;
   const alcanza = quedan >= 0;
   const listo = destino && numero > 0 && alcanza && !cargando;
 
@@ -124,11 +133,12 @@ export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviad
             <span aria-hidden="true">S/</span>
             <input
               id="monto"
-              inputMode="decimal"
+              inputMode="numeric"
               autoComplete="off"
               placeholder="0.00"
-              value={monto}
+              value={centimos === 0 ? '' : conDecimales.format(numero)}
               onChange={(e) => cambiarMonto(e.target.value)}
+              onSelect={cursorAlFinal}
             />
           </div>
           <div className="montos">
@@ -137,7 +147,7 @@ export default function Enviar({ cuenta, celularInicial = '', alVolver, alEnviad
                 key={valor}
                 type="button"
                 aria-pressed={numero === valor}
-                onClick={() => editar(setMonto, String(valor))}
+                onClick={() => editar(setCentimos, valor * 100)}
               >
                 S/ {valor}
               </button>

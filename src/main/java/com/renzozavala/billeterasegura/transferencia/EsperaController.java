@@ -26,4 +26,10 @@ public class EsperaController {
     public TransferenciaResponse deshacer(@PathVariable UUID id, @AuthenticationPrincipal Jwt token) {
         return TransferenciaResponse.de(servicio.deshacer(id, UUID.fromString(token.getSubject())));
     }
+
+    @PostMapping("/api/transferencias/{id}/entregar")
+    @Operation(summary = "Entregar ya un envío que está en espera")
+    public TransferenciaResponse entregar(@PathVariable UUID id, @AuthenticationPrincipal Jwt token) {
+        return TransferenciaResponse.de(servicio.entregarYa(id, UUID.fromString(token.getSubject())));
+    }
 }
