@@ -27,16 +27,19 @@ public class TransferenciaService {
     private final TransferenciaRepository transferencias;
     private final AsientoRepository asientos;
     private final Antifraude antifraude;
+    private final EsperaService espera;
 
     public TransferenciaService(
             CuentaService cuentas,
             TransferenciaRepository transferencias,
             AsientoRepository asientos,
-            Antifraude antifraude) {
+            Antifraude antifraude,
+            EsperaService espera) {
         this.cuentas = cuentas;
         this.transferencias = transferencias;
         this.asientos = asientos;
         this.antifraude = antifraude;
+        this.espera = espera;
     }
 
     /** Todo ocurre en una transaccion: si un paso falla, no se guarda ninguno. */
@@ -66,14 +69,20 @@ public class TransferenciaService {
 
         List<Resultado> riesgos = antifraude.evaluar(
                 new Envio(origenId, destinoId, datos.monto(), saldoAntes, Instant.now()));
-        boolean retenida = antifraude.debeRetener(riesgos);
-        EstadoTransferencia estado = retenida ? EstadoTransferencia.RETENIDA : EstadoTransferencia.COMPLETADA;
+        Instant llegaEn = null;
+        EstadoTransferencia estado = EstadoTransferencia.COMPLETADA;
+        if (antifraude.debeRetener(riesgos)) {
+            estado = EstadoTransferencia.RETENIDA;
+        } else if (espera.debeEsperar(origenId, destinoId, datos.monto())) {
+            estado = EstadoTransferencia.EN_ESPERA;
+            llegaEn = espera.horaDeLlegada();
+        }
 
         Transferencia envio = transferencias.save(
-                new Transferencia(claveEnvio, origen, destino, datos.monto(), datos.concepto(), estado));
+                new Transferencia(claveEnvio, origen, destino, datos.monto(), datos.concepto(), estado, llegaEn));
         asientos.save(Asiento.salida(origenId, envio.getId(), datos.monto()));
-        // Si queda retenida, el dinero sale de quien envia, pero no llega hasta que un analista la apruebe.
-        if (!retenida) {
+        // Si espera o queda retenida, el dinero ya salio de quien envia, pero todavia no llega.
+        if (estado == EstadoTransferencia.COMPLETADA) {
             destino.depositar(datos.monto());
             asientos.save(Asiento.entrada(destinoId, envio.getId(), datos.monto()));
         }

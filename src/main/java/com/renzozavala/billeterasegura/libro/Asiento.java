@@ -63,6 +63,10 @@ public class Asiento {
         return new Asiento(cuentaId, transferenciaId, monto.negate(), Tipo.SALIDA);
     }
 
+    public static Asiento devolucion(UUID cuentaId, UUID transferenciaId, BigDecimal monto) {
+        return new Asiento(cuentaId, transferenciaId, monto, Tipo.DEVOLUCION);
+    }
+
     public static Asiento entrada(UUID cuentaId, UUID transferenciaId, BigDecimal monto) {
         return new Asiento(cuentaId, transferenciaId, monto, Tipo.ENTRADA);
     }

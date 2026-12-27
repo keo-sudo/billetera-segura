@@ -11,6 +11,7 @@ public record TransferenciaResponse(
         BigDecimal monto,
         String concepto,
         EstadoTransferencia estado,
+        Instant llegaEn,
         Instant creadaEn) {
 
     static TransferenciaResponse de(Transferencia t) {
@@ -21,6 +22,7 @@ public record TransferenciaResponse(
                 t.getMonto(),
                 t.getConcepto(),
                 t.getEstado(),
+                t.getLlegaEn(),
                 t.getCreadaEn());
     }
 }

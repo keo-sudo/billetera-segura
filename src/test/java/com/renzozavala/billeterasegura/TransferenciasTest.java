@@ -24,8 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-// Sin retenciones: aqui se prueban las transferencias, no el antifraude.
-@SpringBootTest(properties = "app.antifraude.umbral=101")
+// Sin retenciones ni esperas: aqui se prueban solo las transferencias.
+@SpringBootTest(properties = {"app.antifraude.umbral=101", "app.espera.monto-minimo=1000000"})
 @AutoConfigureMockMvc
 @Import(PostgresDePrueba.class)
 class TransferenciasTest {

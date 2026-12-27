@@ -221,3 +221,8 @@ button:disabled { cursor: wait; opacity: 0.6; }
 .qr div { margin-bottom: 12px; padding: 16px; border-radius: 20px; background: #fff; line-height: 0; }
 .qr strong { font-size: 20px; }
 .qr span { color: #d6dad1; }
+
+/* Estado de los envios */
+.fila em { font-style: normal; font-weight: 600; color: var(--tinta); }
+.explica { font-size: 15px; line-height: 1.45; text-align: center; }
+.exito .cuenta { margin-top: 4px; font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--verde); }

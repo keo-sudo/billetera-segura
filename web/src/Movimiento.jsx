@@ -1,5 +1,12 @@
 import { fecha, iniciales, soles } from './formato.js';
 
+const AVISOS = {
+  EN_ESPERA: 'En camino',
+  RETENIDA: 'En revisión',
+  DESHECHA: 'Deshecho',
+  RECHAZADA: 'Rechazado',
+};
+
 export default function Movimiento({ movimiento, alAbrir }) {
   const recibido = movimiento.tipo === 'RECIBIDA';
 
@@ -10,6 +17,8 @@ export default function Movimiento({ movimiento, alAbrir }) {
       monto: movimiento.monto,
       concepto: movimiento.concepto,
       creadaEn: movimiento.fecha,
+      estado: movimiento.estado,
+      llegaEn: movimiento.llegaEn,
       recibido,
     });
   }
@@ -22,7 +31,10 @@ export default function Movimiento({ movimiento, alAbrir }) {
         </span>
         <span className="texto">
           <strong>{movimiento.contraparte}</strong>
-          <small>{fecha(movimiento.fecha)}</small>
+          <small>
+            {AVISOS[movimiento.estado] && <em>{AVISOS[movimiento.estado]} · </em>}
+            {fecha(movimiento.fecha)}
+          </small>
         </span>
         <b className={recibido ? 'entra' : ''}>{recibido ? '+' : '−'} {soles(movimiento.monto)}</b>
       </button>

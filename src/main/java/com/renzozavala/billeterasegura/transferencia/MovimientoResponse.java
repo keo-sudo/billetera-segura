@@ -13,6 +13,7 @@ public record MovimientoResponse(
         BigDecimal monto,
         String concepto,
         EstadoTransferencia estado,
+        Instant llegaEn,
         Instant fecha) {
 
     public enum Tipo {
@@ -30,6 +31,7 @@ public record MovimientoResponse(
                 t.getMonto(),
                 t.getConcepto(),
                 t.getEstado(),
+                t.getLlegaEn(),
                 t.getCreadaEn());
     }
 }

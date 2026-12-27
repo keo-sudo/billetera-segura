@@ -16,7 +16,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-@SpringBootTest
+// Sin retenciones ni esperas: aqui se prueba solo el libro.
+@SpringBootTest(properties = {"app.antifraude.umbral=101", "app.espera.monto-minimo=1000000"})
 @AutoConfigureMockMvc
 @Import(PostgresDePrueba.class)
 class LibroTest {

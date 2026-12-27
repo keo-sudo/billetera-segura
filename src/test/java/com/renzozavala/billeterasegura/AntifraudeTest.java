@@ -54,12 +54,12 @@ class AntifraudeTest {
 
     @Test
     void dejaPasarUnEnvioNormal() {
-        Transferencia envio = enviar(ana, luis, "50");
+        Transferencia envio = enviar(ana, luis, "49");
 
         assertThat(envio.getEstado()).isEqualTo(EstadoTransferencia.COMPLETADA);
         assertThat(evaluacionDe(envio).getPuntaje()).isEqualTo(20);
         assertThat(codigosDe(envio)).containsExactly("DESTINATARIO_NUEVO");
-        comprobarSaldos("950", "1050");
+        comprobarSaldos("951", "1049");
     }
 
     @Test

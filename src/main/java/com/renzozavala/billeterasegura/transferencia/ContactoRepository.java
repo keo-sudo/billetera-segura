@@ -15,6 +15,7 @@ public interface ContactoRepository extends Repository<Transferencia, UUID> {
             JOIN t.destino d
             JOIN Usuario u ON u.id = d.usuarioId
             WHERE t.origen.id = :cuentaId AND u.celular IS NOT NULL
+              AND t.estado = com.renzozavala.billeterasegura.transferencia.EstadoTransferencia.COMPLETADA
             GROUP BY u.celular, u.nombre
             ORDER BY MAX(t.creadaEn) DESC
             """)

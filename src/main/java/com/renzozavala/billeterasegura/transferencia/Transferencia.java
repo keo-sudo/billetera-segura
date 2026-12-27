@@ -46,6 +46,9 @@ public class Transferencia {
     @Column(nullable = false, length = 12)
     private EstadoTransferencia estado;
 
+    @Column(name = "llega_en")
+    private Instant llegaEn;
+
     protected Transferencia() {
         // Lo necesita JPA
     }
@@ -56,7 +59,8 @@ public class Transferencia {
             Cuenta destino,
             BigDecimal monto,
             String concepto,
-            EstadoTransferencia estado) {
+            EstadoTransferencia estado,
+            Instant llegaEn) {
         this.id = UUID.randomUUID();
         this.claveEnvio = claveEnvio;
         this.origen = origen;
@@ -64,7 +68,12 @@ public class Transferencia {
         this.monto = monto;
         this.concepto = concepto;
         this.estado = estado;
+        this.llegaEn = llegaEn;
         this.creadaEn = Instant.now().truncatedTo(ChronoUnit.MICROS);
+    }
+
+    void cambiarEstado(EstadoTransferencia nuevo) {
+        this.estado = nuevo;
     }
 
     public UUID getId() {
@@ -93,6 +102,11 @@ public class Transferencia {
 
     public EstadoTransferencia getEstado() {
         return estado;
+    }
+
+    /** Cuando le llega a la otra persona. Solo lo tienen los envios que esperaron. */
+    public Instant getLlegaEn() {
+        return llegaEn;
     }
 
     public Instant getCreadaEn() {
