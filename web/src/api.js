@@ -1,4 +1,6 @@
 const CLAVE = 'billetera-token';
+// En tu PC queda vacia y Vite pasa los pedidos a Java. En Vercel es la direccion de Render.
+const SERVIDOR = import.meta.env.VITE_API ?? '';
 
 // Se borra solo al cerrar la pestana.
 let token = sessionStorage.getItem(CLAVE);
@@ -21,7 +23,7 @@ export function salir() {
 export async function pedir(ruta, { metodo = 'GET', cuerpo, cabeceras = {}, conSesion = true } = {}) {
   let respuesta;
   try {
-    respuesta = await fetch(`/api${ruta}`, {
+    respuesta = await fetch(`${SERVIDOR}/api${ruta}`, {
       method: metodo,
       headers: {
         ...(cuerpo && { 'Content-Type': 'application/json' }),

@@ -1,0 +1,6 @@
+# Las usan el ensayo y el servidor. Deben ser iguales en los dos: con otra memoria, Java no puede leer la cache.
+-XX:TieredStopAtLevel=1
+-XX:+UseSerialGC
+-Xss512k
+-Xms128m
+-Xmx256m
