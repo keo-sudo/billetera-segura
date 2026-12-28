@@ -5,9 +5,13 @@ import { useDemo } from './Demo.jsx';
 import Encendiendo from './Encendiendo.jsx';
 import Entrar from './Entrar.jsx';
 import Pin from './Pin.jsx';
+import Presentacion from './Presentacion.jsx';
 
 const SIN_USO_MAXIMO = 2 * 60 * 1000;
 const REINTENTAR_CADA = 3000;
+// En tu PC la presentacion se ve con http://localhost:5173/?presentacion
+const SOLO_PRESENTACION = import.meta.env.DEV && new URLSearchParams(window.location.search).has('presentacion');
+const ES_PUBLICA = import.meta.env.PROD || SOLO_PRESENTACION;
 
 export default function App() {
   // cargando, entrar, pin o dentro
@@ -104,11 +108,20 @@ export default function App() {
     setPantalla('pin');
   }
 
+  // La version publica no crea cuentas: asi no guarda datos reales de nadie.
+  const conPresentacion = ES_PUBLICA && (
+    (pantalla === 'cargando' && !haySesion())
+    || (pantalla === 'entrar' && (!registroAbierto || SOLO_PRESENTACION))
+  );
+
   return (
     <div className="telefono">
-      {pantalla === 'cargando' && <Encendiendo />}
-      {pantalla === 'entrar' && (
-        <Entrar aviso={aviso} registroAbierto={registroAbierto} alEntrar={abrir} alEntrarDemo={abrirDemo} />
+      {conPresentacion && (
+        <Presentacion listo={pantalla === 'entrar'} aviso={aviso} alEntrarDemo={abrirDemo} />
+      )}
+      {!conPresentacion && pantalla === 'cargando' && <Encendiendo />}
+      {!conPresentacion && pantalla === 'entrar' && (
+        <Entrar aviso={aviso} alEntrar={abrir} alEntrarDemo={abrirDemo} />
       )}
       {pantalla === 'pin' && <Pin alAbrir={() => setPantalla('dentro')} />}
       {pantalla === 'dentro' && (

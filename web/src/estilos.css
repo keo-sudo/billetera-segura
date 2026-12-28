@@ -395,6 +395,129 @@ label.boton:focus-within { outline: 3px solid var(--verde-sombra); outline-offse
 .encendiendo i { display: block; height: 100%; border-radius: 4px; background: var(--verde); animation: encender 60s ease-out both; }
 @keyframes encender { from { width: 4%; } to { width: 95%; } }
 
+/* Presentacion de la version publica */
+.presentacion { gap: 14px; }
+.presentacion .titular { font-size: 33px; min-height: 2.48em; }
+.presentacion .texto-guia { min-height: 2.9em; }
+.presentacion .pie { position: sticky; bottom: 0; padding: 8px 0 14px; margin-bottom: -20px; background: #fff; }
+.pausa {
+  margin-left: auto; height: 44px; padding: 0 4px; border: 0; background: none; color: var(--gris);
+  font-size: 14px; font-weight: 600; text-decoration: underline;
+}
+.tramos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: -10px 0; }
+.tramos button { height: 32px; padding: 0; border: 0; background: none; display: grid; align-items: center; }
+.tramos i { position: relative; display: block; height: 5px; overflow: hidden; border-radius: 3px; background: var(--linea); }
+.tramos i::after { content: ''; position: absolute; inset: 0; border-radius: 3px; background: var(--tinta); transform: scaleX(0); transform-origin: left; }
+.tramos .vista::after { transform: none; }
+.tramos .actual::after { animation: llenar 7s linear both; }
+.pausada .tramos .actual::after { animation: none; transform: none; }
+@keyframes llenar { from { transform: scaleX(0); } to { transform: none; } }
+
+.escena {
+  position: relative; height: 300px; overflow: hidden; border-radius: 28px; background: var(--tinta); color: #fff;
+}
+.escena.portada { border-radius: 0; background: none; animation: asomar 0.6s ease-out both; }
+.escena.portada img { width: 100%; height: 100%; object-fit: contain; }
+.escena > * { position: absolute; }
+.escena .fondo { width: 100%; animation: flotar 7s ease-in-out infinite alternate; }
+.escena .cantidad { left: 0; right: 0; text-align: center; font-size: 44px; letter-spacing: -0.035em; }
+.escena .final {
+  left: 50%; bottom: 20px; padding: 9px 16px; border-radius: 20px; background: var(--verde); color: var(--tinta);
+  font-size: 15px; font-weight: 700; white-space: nowrap; transform: translateX(-50%);
+  animation: final 0.5s 4.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@keyframes asomar { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes flotar { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+@keyframes final { from { opacity: 0; transform: translate(-50%, 16px) scale(0.8); } to { opacity: 1; transform: translateX(-50%); } }
+
+.deshacer .avatar { top: 78px; width: 58px; height: 58px; border-radius: 19px; font-size: 17px; }
+.deshacer .origen { left: 26px; }
+.deshacer .destino-e { right: 26px; }
+.deshacer .ruta { left: 96px; right: 96px; top: 106px; border-top: 2px dashed #6c7564; }
+.deshacer .avion { left: 90px; top: 66px; width: 76px; animation: vuelo 5s ease-in-out both; }
+.deshacer .cantidad { top: 158px; }
+.deshacer .cuenta {
+  left: 0; right: 0; top: 218px; text-align: center; color: var(--verde); font-size: 16px; font-weight: 600;
+  animation: irse 0.3s 2.4s both;
+}
+.deshacer .tecla {
+  left: 50%; top: 224px; padding: 12px 26px; border-radius: 26px; background: #fff; color: var(--tinta);
+  font-size: 16px; font-weight: 700; animation: tecla 2s 2.4s both;
+}
+@keyframes vuelo {
+  0% { transform: none; }
+  52% { transform: translateX(94px); }
+  62% { transform: translateX(94px); }
+  66% { transform: translateX(94px) scaleX(-1); }
+  90%, 100% { transform: scaleX(-1); }
+}
+@keyframes irse { to { opacity: 0; } }
+@keyframes tecla {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+  15%, 30% { opacity: 1; transform: translateX(-50%); }
+  38% { opacity: 1; transform: translateX(-50%) scale(0.88); background: var(--verde); }
+  48%, 80% { opacity: 1; transform: translateX(-50%); background: var(--verde); }
+  100% { opacity: 0; transform: translateX(-50%); }
+}
+
+.escena .escudo { left: 50%; top: 16px; width: 100px; margin-left: -50px; animation: latir 2.4s ease-in-out infinite; }
+@keyframes latir { 50% { transform: scale(1.06); } }
+.digitos { left: 0; right: 0; top: 136px; display: flex; justify-content: center; gap: 13px; }
+.digitos i { width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; animation: marcar 0.2s calc(0.5s + var(--n) * 0.25s) both; }
+@keyframes marcar { from { background: none; } to { background: var(--verde); border-color: var(--verde); } }
+.ladron .cantidad { top: 168px; }
+.ladron .real { animation: esconder 0.7s 2.6s ease-in both; }
+.ladron .senuelo { color: var(--verde); animation: final2 0.6s 3.2s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes esconder { to { opacity: 0; transform: translateY(-14px) scale(0.6); filter: blur(5px); } }
+@keyframes final2 { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+
+.papel {
+  left: 50%; top: 36px; width: 218px; margin-left: -109px; padding: 24px 12px; border-radius: 24px; background: #fff;
+  color: var(--tinta); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.papel small { font-size: 15px; color: var(--gris); }
+.papel strong { font-size: 38px; line-height: 1.25; letter-spacing: -0.035em; }
+.timbre {
+  position: absolute; left: 50%; top: 76%; padding: 4px 14px; border: 4px solid var(--rojo); border-radius: 12px;
+  background: #fff; color: var(--rojo); font-size: 23px; text-transform: uppercase;
+  animation: timbrar 0.35s 3.2s ease-in both;
+}
+@keyframes timbrar {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); }
+  to { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg); }
+}
+.estafa .papel { animation: papel 7s both; }
+.estafa .escudo { left: auto; right: 14px; top: 108px; margin: 0; animation: frenar 0.8s 1.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes papel {
+  0% { opacity: 0; transform: translateX(-60px); }
+  9%, 24% { opacity: 1; transform: none; }
+  28% { transform: translateX(9px); }
+  32% { transform: translateX(-7px); }
+  36%, 100% { transform: none; }
+}
+@keyframes frenar { from { opacity: 0; transform: translateX(110px); } to { opacity: 1; transform: none; } }
+.falso .papel { top: 18px; padding: 16px 12px; }
+.falso .papel { animation: asomar 0.5s both; }
+.estafa .timbre { left: 40%; }
+.falso .timbre { left: 34%; }
+.falso .lupa { left: 54px; top: 26px; width: 96px; animation: buscar 3.2s 0.6s ease-in-out both; }
+@keyframes buscar {
+  0% { transform: none; }
+  30% { transform: translate(118px, 14px); }
+  60% { transform: translate(36px, 92px); }
+  100% { transform: translate(150px, 104px); }
+}
+
+.preparando { min-height: 60px; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: center; font-size: 15px; font-weight: 600; }
+.preparando div { height: 8px; overflow: hidden; border-radius: 4px; background: var(--linea); }
+.preparando i { display: block; height: 100%; border-radius: 4px; background: var(--verde-sombra); animation: encender 60s ease-out both; }
+.aparece { animation: asomar 0.5s ease-out both; }
+
+/* Quien pidio menos movimiento ve cada escena terminada */
+@media (prefers-reduced-motion: reduce) {
+  .presentacion *, .presentacion *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
+
 /* Celulares muy angostos */
 @media (max-width: 359px) {
   .saldo > img { width: 150px; top: 24px; }
