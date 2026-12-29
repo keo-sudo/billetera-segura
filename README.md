@@ -9,6 +9,10 @@
 | Engañan a un familiar | Un **guardián** que él eligió revisa los envíos raros antes de que lleguen |
 | Te muestran un pago falso | El **comprobante** lleva un QR sellado que delata las capturas editadas |
 
+**Pruébala sin registrarte:** https://billetera-segura.vercel.app
+
+> El servidor es gratuito y se duerme si nadie entra. La primera visita puede tardar cerca de un minuto.
+
 ## Cómo está hecha
 
 - **API:** Java 25, Spring Boot 4.2, PostgreSQL 17, Flyway
@@ -21,6 +25,20 @@
 - **El modo de emergencia vive en el servidor.** La web nunca recibe el saldo real, así que mirar el código de la página no lo revela.
 - **El antifraude explica sus motivos.** Son reglas con puntaje; lo dudoso se retiene y lo decide una persona.
 - **La demo pública no guarda datos reales.** El registro está cerrado, y cada visitante recibe cuentas propias que se borran a las 24 horas.
+
+## 1000 envíos a la vez
+
+![Comparación entre un código ingenuo y BilleteraSegura con la misma carga](docs/mil-transferencias.png)
+
+El código ingenuo lee el saldo, resta y guarda. Usa una transacción y aun así falla: dos envíos leen el mismo saldo y el último en guardar borra lo que hizo el otro.
+
+BilleteraSegura bloquea las dos cuentas antes de leerlas, siempre en el mismo orden para que dos envíos cruzados no se traben. Tiene un costo: en esa corrida tardó 13.4 s frente a 5.5 s, porque los envíos de una misma cuenta esperan su turno y cada uno pasa por el antifraude y el libro de movimientos.
+
+Los 1200 pedidos salen juntos y la base atiende 30 a la vez. Medido en una laptop con 8 GB de RAM y PostgreSQL en Docker. Para repetirlo:
+
+```bat
+mvnw.cmd test -Dtest=MilTransferenciasTest
+```
 
 ## Ejecutar en Windows (CMD)
 
