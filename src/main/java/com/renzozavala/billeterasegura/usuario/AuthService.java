@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
@@ -36,6 +37,7 @@ public class AuthService {
     private final JwtEncoder tokens;
     private final LimiteDeIntentos limites;
     private final PinRepository pines;
+    private final SesionesCerradas cerradas;
     private final String hashDeRelleno;
 
     public AuthService(
@@ -43,12 +45,14 @@ public class AuthService {
             PasswordEncoder codificador,
             JwtEncoder tokens,
             LimiteDeIntentos limites,
-            PinRepository pines) {
+            PinRepository pines,
+            SesionesCerradas cerradas) {
         this.usuarios = usuarios;
         this.codificador = codificador;
         this.tokens = tokens;
         this.limites = limites;
         this.pines = pines;
+        this.cerradas = cerradas;
         this.hashDeRelleno = codificador.encode(UUID.randomUUID().toString());
     }
 
@@ -90,7 +94,7 @@ public class AuthService {
         }
         limites.olvidar(claveLimite);
         boolean pidePin = pines.existsById(usuario.get().getId());
-        return new Sesion(crearToken(usuario.get(), pidePin), pidePin);
+        return new Sesion(crearToken(usuario.get(), pidePin, nuevoVencimiento()), pidePin);
     }
 
     @Transactional(readOnly = true)
@@ -107,17 +111,39 @@ public class AuthService {
     /** El token es igual con cualquiera de los dos PIN: no dice cual se uso. */
     @Transactional(readOnly = true)
     public String tokenConPin(UUID id) {
-        return crearToken(buscar(id), false);
+        return crearToken(buscar(id), false, nuevoVencimiento());
     }
 
-    private String crearToken(Usuario usuario, boolean pinPendiente) {
-        Instant ahora = Instant.now();
+    /** Anula el token y entrega otro que solo sirve para poner el PIN. Vence a la misma hora: bloquear no alarga nada. */
+    @Transactional
+    public String bloquear(Jwt token) {
+        UUID id = UUID.fromString(token.getSubject());
+        if (!pines.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Primero crea tu PIN");
+        }
+        if (!cerradas.cerrar(token)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "La sesión ya se cerró");
+        }
+        return crearToken(buscar(id), true, token.getExpiresAt());
+    }
+
+    @Transactional
+    public void salir(Jwt token) {
+        cerradas.cerrar(token);
+    }
+
+    private static Instant nuevoVencimiento() {
+        return Instant.now().plus(DURACION_TOKEN);
+    }
+
+    private String crearToken(Usuario usuario, boolean pinPendiente, Instant venceEn) {
         JwtClaimsSet.Builder datos = JwtClaimsSet.builder()
+                .id(UUID.randomUUID().toString())
                 .issuer("billetera-segura")
                 .subject(usuario.getId().toString())
                 .claim("rol", usuario.getRol().name())
-                .issuedAt(ahora)
-                .expiresAt(ahora.plus(DURACION_TOKEN));
+                .issuedAt(Instant.now())
+                .expiresAt(venceEn);
         if (pinPendiente) {
             datos.claim(PIN_PENDIENTE, true);
         }

@@ -1,9 +1,12 @@
 const CLAVE = 'billetera-token';
 // En tu PC queda vacia y Vite pasa los pedidos a Java. En Vercel es la direccion de Render.
 const SERVIDOR = import.meta.env.VITE_API ?? '';
+const REINTENTAR_CADA = 3000;
 
 // Se borra solo al cerrar la pestana.
 let token = sessionStorage.getItem(CLAVE);
+// Mientras el servidor bloquea la sesion, los demas pedidos esperan al token nuevo.
+let bloqueo = null;
 
 export class ErrorApi extends Error {
   constructor(mensaje, estado, campos = {}) {
@@ -15,19 +18,20 @@ export class ErrorApi extends Error {
 
 export const haySesion = () => token !== null;
 
-export function salir() {
+function salir() {
   token = null;
   sessionStorage.removeItem(CLAVE);
 }
 
-export async function pedir(ruta, { metodo = 'GET', cuerpo, cabeceras = {}, conSesion = true } = {}) {
+async function enviar(ruta, { metodo = 'GET', cuerpo, cabeceras = {}, conSesion = true } = {}) {
+  const usado = conSesion ? token : null;
   let respuesta;
   try {
     respuesta = await fetch(`${SERVIDOR}/api${ruta}`, {
       method: metodo,
       headers: {
         ...(cuerpo && { 'Content-Type': 'application/json' }),
-        ...(token && conSesion && { Authorization: `Bearer ${token}` }),
+        ...(usado && { Authorization: `Bearer ${usado}` }),
         ...cabeceras,
       },
       body: cuerpo && JSON.stringify(cuerpo),
@@ -39,7 +43,8 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, cabeceras = {}, conS
   const datos = await respuesta.json().catch(() => null);
   if (respuesta.ok) return datos;
 
-  if (respuesta.status === 401 && token && conSesion) {
+  // Un pedido viejo puede volver tarde, con un token que ya se cambio: ese 401 no termina la sesion.
+  if (respuesta.status === 401 && usado && usado === token && !bloqueo) {
     salir();
     window.dispatchEvent(new Event('sesion-vencida'));
   }
@@ -48,6 +53,11 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, cabeceras = {}, conS
     respuesta.status,
     datos?.campos,
   );
+}
+
+export async function pedir(ruta, opciones) {
+  if (bloqueo) await bloqueo;
+  return enviar(ruta, opciones);
 }
 
 function guardarToken(nuevo) {
@@ -66,6 +76,38 @@ export async function entrar(correo, contrasena) {
 export async function entrarALaDemo() {
   const datos = await pedir('/demo', { metodo: 'POST', conSesion: false });
   guardarToken(datos.token);
+}
+
+/** Anula el token en el servidor: si alguien lo copio, deja de servirle. Queda uno que solo permite poner el PIN. */
+export function bloquearSesion() {
+  bloqueo ??= cambiarPorBloqueado().finally(() => {
+    bloqueo = null;
+  });
+  return bloqueo;
+}
+
+async function cambiarPorBloqueado() {
+  while (token) {
+    try {
+      const datos = await enviar('/auth/bloquear', { metodo: 'POST' });
+      if (token) guardarToken(datos.token);
+      return;
+    } catch (error) {
+      if (error.estado !== 0) {
+        salir();
+        window.dispatchEvent(new Event('sesion-vencida'));
+        return;
+      }
+      // Sin internet: lo intenta hasta lograrlo.
+      await new Promise((listo) => setTimeout(listo, REINTENTAR_CADA));
+    }
+  }
+}
+
+/** Cierra la sesion aqui y en el servidor. */
+export function cerrarSesion() {
+  if (token && !bloqueo) enviar('/auth/salir', { metodo: 'POST' }).catch(() => {});
+  salir();
 }
 
 export async function abrirConPin(pin) {

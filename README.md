@@ -40,6 +40,23 @@ Los 1200 pedidos salen juntos y la base atiende 30 a la vez. Medido en una lapto
 mvnw.cmd test -Dtest=MilTransferenciasTest
 ```
 
+## Ataques contra mi propia billetera
+
+Hice una copia vulnerable, que no se publica, para practicar los ataques y comprobar que la versión real los frena:
+
+| Ataque | Qué responde BilleteraSegura |
+|---|---|
+| Pedir la cuenta de otro cambiando el id | 404, sin confirmar que existe |
+| Inyección SQL en la búsqueda por celular | 400, el texto nunca llega a ser SQL |
+| Cambiar el usuario dentro del token | 401, la firma no coincide |
+| Usar un token copiado después de bloquear la app | 401, la sesión quedó anulada |
+
+**El último encontró un error real.** Al pasar 2 minutos sin uso, la app tapaba la pantalla y pedía el PIN, pero el token seguía sirviendo hasta 30 minutos. Quien lo hubiera copiado podía ver y mover el dinero con la app bloqueada.
+
+Ahora el servidor anula ese token al bloquear o cerrar sesión, y entrega otro que solo permite poner el PIN. Queda un límite conocido: si alguien copia el token mientras la app está abierta, le sirve hasta que se bloquee, se cierre la sesión o venza.
+
+Los ataques quedaron como pruebas en `AtaquesTest`.
+
 ## Ejecutar en Windows (CMD)
 
 Necesitas Java 25, Node.js y Docker Desktop abierto.

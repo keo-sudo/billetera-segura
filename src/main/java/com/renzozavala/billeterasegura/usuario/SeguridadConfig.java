@@ -18,10 +18,12 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -44,7 +46,8 @@ public class SeguridadConfig {
                         .requestMatchers("/api/auth/registro", "/api/auth/login", "/api/demo").permitAll()
                         .requestMatchers("/api-docs", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
-                        .requestMatchers("/api/auth/yo", "/api/pin/**", "/api/demo/mia").authenticated()
+                        .requestMatchers("/api/auth/yo", "/api/auth/bloquear", "/api/auth/salir").authenticated()
+                        .requestMatchers("/api/pin/**", "/api/demo/mia").authenticated()
                         // Todo lo demas pide token y PIN, incluso las rutas que agreguemos despues.
                         .anyRequest().access((sesion, pedido) -> new AuthorizationDecision(conPin(sesion.get()))))
                 .oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()))
@@ -92,7 +95,10 @@ public class SeguridadConfig {
     }
 
     @Bean
-    JwtDecoder lectorDeTokens(SecretKey claveJwt) {
-        return NimbusJwtDecoder.withSecretKey(claveJwt).macAlgorithm(MacAlgorithm.HS256).build();
+    JwtDecoder lectorDeTokens(SecretKey claveJwt, SesionesCerradas cerradas) {
+        NimbusJwtDecoder lector = NimbusJwtDecoder.withSecretKey(claveJwt).macAlgorithm(MacAlgorithm.HS256).build();
+        // Ademas de la firma y la hora, revisa que la sesion no se haya cerrado.
+        lector.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(), cerradas));
+        return lector;
     }
 }

@@ -9,6 +9,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -92,6 +94,23 @@ public class AuthController {
     public TokenResponse entrar(@Valid @RequestBody LoginRequest datos) {
         AuthService.Sesion sesion = servicio.entrar(datos.correo(), datos.contrasena());
         return new TokenResponse(sesion.token(), AuthService.DURACION_TOKEN.toSeconds(), sesion.pidePin());
+    }
+
+    @PostMapping("/bloquear")
+    @SecurityRequirement(name = "token")
+    @Operation(summary = "Bloquear la app hasta poner el PIN")
+    public TokenResponse bloquear(@AuthenticationPrincipal Jwt token) {
+        String nuevo = servicio.bloquear(token);
+        long segundos = Math.max(0, Duration.between(Instant.now(), token.getExpiresAt()).toSeconds());
+        return new TokenResponse(nuevo, segundos, true);
+    }
+
+    @PostMapping("/salir")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @SecurityRequirement(name = "token")
+    @Operation(summary = "Cerrar mi sesión")
+    public void salir(@AuthenticationPrincipal Jwt token) {
+        servicio.salir(token);
     }
 
     @GetMapping("/yo")

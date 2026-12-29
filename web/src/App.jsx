@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { haySesion, pedir, salir } from './api.js';
+import { bloquearSesion, cerrarSesion, haySesion, pedir } from './api.js';
 import Billetera from './Billetera.jsx';
 import { useDemo } from './Demo.jsx';
 import Encendiendo from './Encendiendo.jsx';
@@ -51,6 +51,7 @@ export default function App() {
         const pin = haySesion() ? await pedir('/pin') : null;
         if (!vigente) return;
         setRegistroAbierto(estado.registroAbierto);
+        if (pin?.configurado) bloquearSesion();
         if (pin) abrir(pin.configurado);
         else setPantalla('entrar');
       } catch (e) {
@@ -65,12 +66,18 @@ export default function App() {
     };
   }, [abrir]);
 
+  // No basta con tapar la pantalla: el servidor tambien anula el token.
+  const bloquear = useCallback(() => {
+    bloquearSesion();
+    setPantalla('pin');
+  }, []);
+
   // Se bloquea sola tras 2 minutos sin uso.
   useEffect(() => {
     if (!tienePin || pantalla !== 'dentro') return undefined;
     let ultimoUso = Date.now();
     const revisar = () => {
-      if (Date.now() - ultimoUso >= SIN_USO_MAXIMO) setPantalla('pin');
+      if (Date.now() - ultimoUso >= SIN_USO_MAXIMO) bloquear();
     };
     const anotar = () => {
       ultimoUso = Date.now();
@@ -86,7 +93,7 @@ export default function App() {
       window.removeEventListener('pointerdown', anotar);
       window.removeEventListener('keydown', anotar);
     };
-  }, [tienePin, pantalla]);
+  }, [tienePin, pantalla, bloquear]);
 
   // La demo entra directo a los retos, aunque su cuenta ya tenga PIN.
   function abrirDemo() {
@@ -97,15 +104,15 @@ export default function App() {
   }
 
   function alSalir() {
-    salir();
+    cerrarSesion();
     terminar();
     setTienePin(false);
     setPantalla('entrar');
   }
 
-  function bloquear() {
+  function bloquearDesdeReto() {
     setVista(undefined);
-    setPantalla('pin');
+    bloquear();
   }
 
   // La version publica no crea cuentas: asi no guarda datos reales de nadie.
@@ -125,7 +132,7 @@ export default function App() {
       )}
       {pantalla === 'pin' && <Pin alAbrir={() => setPantalla('dentro')} />}
       {pantalla === 'dentro' && (
-        <Billetera inicial={vista} alSalir={alSalir} alCrearPin={() => setTienePin(true)} alBloquear={bloquear} />
+        <Billetera inicial={vista} alSalir={alSalir} alCrearPin={() => setTienePin(true)} alBloquear={bloquearDesdeReto} />
       )}
     </div>
   );
