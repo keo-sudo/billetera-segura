@@ -13,6 +13,22 @@
 
 > El servidor es gratuito y se duerme si nadie entra. La primera visita puede tardar cerca de un minuto.
 
+
+## Así se ve
+
+<p>
+  <img src="docs/01-presentacion.png" width="31%" alt="Pantalla de presentación" />
+  <img src="docs/02-retos.png" width="31%" alt="Los cuatro retos de la demo" />
+  <img src="docs/03-deshecho.png" width="31%" alt="Un envío deshecho: el dinero vuelve" />
+</p>
+
+Enviar y deshacer, antes de que el dinero llegue:
+
+![Enviar un pago y deshacerlo antes de que llegue](docs/deshacer.gif)
+
+> Hay un recorrido completo en video (`docs/billetera-demo.mp4`).
+
+
 ## Cómo está hecha
 
 - **API:** Java 25, Spring Boot 4.2, PostgreSQL 17, Flyway
